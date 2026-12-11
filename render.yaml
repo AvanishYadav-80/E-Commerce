@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: fastkart-ecommerce
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 22.20.0
+      - key: SESSION_SECRET
+        generateValue: true
