@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#172554" />
+      <stop offset="100%" stop-color="#1e3a8a" />
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="45%" r="50%">
+      <stop offset="0%" stop-color="#facc15" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#facc15" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#g)" />
+  <circle cx="200" cy="195" r="160" fill="url(#glow)" />
+  <rect x="145" y="276" width="110" height="16" rx="8" fill="#cbd5e1"/>
+             <path d="M200 276 L156 184 L232 130" fill="none" stroke="#94a3b8" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+             <ellipse cx="242" cy="134" rx="44" ry="18" transform="rotate(-24 242 134)" fill="#e2e8f0"/>
+             <polygon points="215,152 278,136 305,245 185,245" fill="#facc15" opacity="0.22"/>
+  <text x="200" y="346" text-anchor="middle" fill="#facc15" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="700" letter-spacing="4">HALO DESK</text>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3f2e21" />
+      <stop offset="100%" stop-color="#5c4033" />
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="45%" r="50%">
+      <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#fbbf24" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#g)" />
+  <circle cx="200" cy="195" r="160" fill="url(#glow)" />
+  <rect x="128" y="128" width="144" height="168" rx="32" fill="#92400e" stroke="#fbbf24" stroke-width="5"/>
+             <path d="M168 128 C168 100, 232 100, 232 128" fill="none" stroke="#d97706" stroke-width="10"/>
+             <rect x="148" y="206" width="104" height="66" rx="14" fill="#78350f"/>
+             <line x1="168" y1="176" x2="232" y2="176" stroke="#fde68a" stroke-width="6" stroke-linecap="round"/>
+  <text x="200" y="346" text-anchor="middle" fill="#fbbf24" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="700" letter-spacing="4">NOMAD PACK</text>
+</svg>

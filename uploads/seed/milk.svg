@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#eff6ff" />
+      <stop offset="100%" stop-color="#dbeafe" />
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="45%" r="50%">
+      <stop offset="0%" stop-color="#1d4ed8" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#g)" />
+  <circle cx="200" cy="195" r="160" fill="url(#glow)" />
+  <path d="M150 130 L250 130 L264 162 L264 282 L136 282 L136 162 Z" fill="#ffffff" stroke="#1d4ed8" stroke-width="6" stroke-linejoin="round"/>
+             <path d="M150 130 L164 102 L236 102 L250 130 Z" fill="#3b82f6"/>
+             <rect x="150" y="182" width="100" height="62" rx="8" fill="#dbeafe"/>
+             <circle cx="200" cy="213" r="18" fill="#1d4ed8"/>
+             <path d="M192 213 C192 204, 208 204, 208 213 C208 222, 192 222, 192 213 Z" fill="#fff"/>
+  <text x="200" y="346" text-anchor="middle" fill="#1d4ed8" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="700" letter-spacing="4">FARM FRESH</text>
+</svg>

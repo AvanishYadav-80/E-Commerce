@@ -32,8 +32,18 @@ test('E-commerce end-to-end API flow: phone auth, seller listing with image & of
   const catalogRes = await fetch(`${baseUrl}/api/products`);
   assert.equal(catalogRes.status, 200);
   const catalogData = await catalogRes.json();
-  assert.ok(catalogData.products.length >= 10, 'Should return seeded Flipkart catalog products');
+  assert.ok(catalogData.products.length >= 16, 'Should return seeded catalog including quick-commerce essentials');
   assert.ok(catalogData.products.some((p) => p.has_offer), 'Should include products with active offers');
+  assert.ok(
+    catalogData.products.every((p) => p.delivery_mins >= 10 && p.delivery_mins <= 20),
+    'All products should support 10-20 minute quick-commerce delivery'
+  );
+
+  const fastRes = await fetch(`${baseUrl}/api/products?max_eta=12&sort=fastest`);
+  assert.equal(fastRes.status, 200);
+  const fastData = await fastRes.json();
+  assert.ok(fastData.products.length >= 1, 'Should return products under 12 mins');
+  assert.ok(fastData.products.every((p) => p.delivery_mins <= 12));
 
   const liveImgRes = await fetch(`${baseUrl}/api/live-images?q=watch`);
   assert.equal(liveImgRes.status, 200);
@@ -80,6 +90,8 @@ test('E-commerce end-to-end API flow: phone auth, seller listing with image & of
   form.append('offer_value', '20');
   form.append('offer_label', 'Launch 20% Off');
   form.append('stock', '5');
+  form.append('delivery_mins', '11');
+  form.append('unit_label', '1 Pair');
   const svgBlob = new Blob(['<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"></svg>'], {
     type: 'image/svg+xml',
   });
@@ -95,6 +107,8 @@ test('E-commerce end-to-end API flow: phone auth, seller listing with image & of
   assert.equal(createdProduct.mrp, 2500);
   assert.equal(createdProduct.sale_price, 2000);
   assert.equal(createdProduct.discount_percent, 20);
+  assert.equal(createdProduct.delivery_mins, 11);
+  assert.equal(createdProduct.unit_label, '1 Pair');
   assert.equal(createdProduct.images.length, 1);
   assert.ok(createdProduct.images[0].startsWith('/uploads/prod-'));
 
@@ -144,6 +158,7 @@ test('E-commerce end-to-end API flow: phone auth, seller listing with image & of
       city: 'Pune',
       postal_code: '411001',
       payment_method: 'upi',
+      hub_name: 'Koregaon Park Express Hub',
     }),
   });
   assert.equal(placeOrder.status, 201);
@@ -152,6 +167,11 @@ test('E-commerce end-to-end API flow: phone auth, seller listing with image & of
   assert.equal(order.total_discount, 1000);
   assert.equal(order.delivery_fee, 0);
   assert.equal(order.total_amount, 4000);
+  assert.ok(order.eta_minutes >= 10 && order.eta_minutes <= 20, 'Order ETA must be 10-20 mins');
+  assert.equal(order.eta_minutes, 11);
+  assert.equal(order.hub_name, 'Koregaon Park Express Hub');
+  assert.ok(order.rider_name, 'Express rider should be assigned');
+  assert.ok(order.estimated_delivery_at, 'Estimated delivery timestamp should be set');
 
   // Stock should have dropped from 5 to 3
   const afterOrderProd = await (await fetch(`${baseUrl}/api/products/${createdProduct.id}`)).json();

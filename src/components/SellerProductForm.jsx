@@ -4,6 +4,11 @@ import { api } from '../utils/api.js';
 import { computeClientOfferPricing, formatMoney } from '../utils/pricing.js';
 
 const SUGGESTED_CATEGORIES = [
+  'Fresh Produce',
+  'Dairy & Breakfast',
+  'Beverages',
+  'Snacks & Munchies',
+  'Personal Care',
   'Mobiles',
   'Electronics',
   'Audio',
@@ -11,7 +16,6 @@ const SUGGESTED_CATEGORIES = [
   'Fashion',
   'Footwear',
   'Home & Kitchen',
-  'Appliances',
 ];
 
 export default function SellerProductForm({ editingProduct, onSaved, onCancel }) {
@@ -24,6 +28,8 @@ export default function SellerProductForm({ editingProduct, onSaved, onCancel })
   const [offerValue, setOfferValue] = useState(editingProduct?.offer_value ?? '');
   const [offerLabel, setOfferLabel] = useState(editingProduct?.offer_label || '');
   const [stock, setStock] = useState(editingProduct?.stock ?? 10);
+  const [deliveryMins, setDeliveryMins] = useState(editingProduct?.delivery_mins ?? 12);
+  const [unitLabel, setUnitLabel] = useState(editingProduct?.unit_label || '1 unit');
   const [isActive, setIsActive] = useState(editingProduct ? editingProduct.is_active : true);
   const [isFeatured, setIsFeatured] = useState(editingProduct ? editingProduct.is_featured : false);
 
@@ -154,6 +160,8 @@ export default function SellerProductForm({ editingProduct, onSaved, onCancel })
     formData.append('offer_value', String(offerType === 'none' ? 0 : offerValue || 0));
     formData.append('offer_label', offerLabel);
     formData.append('stock', String(stock));
+    formData.append('delivery_mins', String(deliveryMins));
+    formData.append('unit_label', unitLabel);
     formData.append('is_active', String(isActive));
     formData.append('is_featured', String(isFeatured));
 
@@ -494,7 +502,7 @@ export default function SellerProductForm({ editingProduct, onSaved, onCancel })
                 />
               </div>
               <div className="form-group">
-                <label className="form-label">Stock Quantity *</label>
+                <label className="form-label">Hub Stock Quantity *</label>
                 <input
                   className="form-input"
                   type="number"
@@ -502,6 +510,33 @@ export default function SellerProductForm({ editingProduct, onSaved, onCancel })
                   required
                   value={stock}
                   onChange={(e) => setStock(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="form-row">
+              <div className="form-group">
+                <label className="form-label">Express Delivery SLA (10–20 mins) *</label>
+                <select
+                  className="form-select"
+                  value={deliveryMins}
+                  onChange={(e) => setDeliveryMins(Number(e.target.value))}
+                >
+                  {[10, 11, 12, 13, 14, 15, 16, 18, 20].map((m) => (
+                    <option key={m} value={m}>
+                      ⚡ {m} Minutes Express
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="form-group">
+                <label className="form-label">Pack Size / Unit</label>
+                <input
+                  className="form-input"
+                  maxLength={40}
+                  placeholder="e.g. 500 ml, 1 kg, 1 unit"
+                  value={unitLabel}
+                  onChange={(e) => setUnitLabel(e.target.value)}
                 />
               </div>
             </div>

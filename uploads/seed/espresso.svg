@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1c1917" />
+      <stop offset="100%" stop-color="#334155" />
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="45%" r="50%">
+      <stop offset="0%" stop-color="#fb7185" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#fb7185" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#g)" />
+  <circle cx="200" cy="195" r="160" fill="url(#glow)" />
+  <rect x="122" y="112" width="156" height="180" rx="18" fill="#e2e8f0"/>
+             <rect x="122" y="112" width="156" height="44" rx="14" fill="#0f172a"/>
+             <rect x="148" y="176" width="104" height="84" rx="8" fill="#1e293b"/>
+             <rect x="176" y="160" width="48" height="22" rx="4" fill="#94a3b8"/>
+             <path d="M180 218 L220 218 L214 252 L186 252 Z" fill="#fb7185"/>
+             <circle cx="200" cy="134" r="10" fill="#fb7185"/>
+  <text x="200" y="346" text-anchor="middle" fill="#fb7185" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="700" letter-spacing="4">BARISTA M1</text>
+</svg>

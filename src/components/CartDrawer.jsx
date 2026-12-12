@@ -1,10 +1,12 @@
 import React from 'react';
-import { ShieldCheck, ShoppingBag, Trash2, Truck, X } from 'lucide-react';
+import { Clock, ShieldCheck, ShoppingBag, Trash2, X, Zap } from 'lucide-react';
 import { formatMoney, roundMoney } from '../utils/pricing.js';
+import { EXPRESS_DELIVERY_FEE, FREE_DELIVERY_THRESHOLD } from '../utils/quickCommerce.js';
 
 export default function CartDrawer({
   isOpen,
   items,
+  selectedHub,
   onClose,
   onUpdateQty,
   onRemove,
@@ -16,17 +18,29 @@ export default function CartDrawer({
   const subtotalMrp = roundMoney(items.reduce((sum, item) => sum + item.product.mrp * item.quantity, 0));
   const subtotalSale = roundMoney(items.reduce((sum, item) => sum + item.product.sale_price * item.quantity, 0));
   const totalSavings = roundMoney(Math.max(0, subtotalMrp - subtotalSale));
-  const deliveryFee = subtotalSale >= 499 || items.length === 0 ? 0 : 40;
+  const deliveryFee = subtotalSale >= FREE_DELIVERY_THRESHOLD || items.length === 0 ? 0 : EXPRESS_DELIVERY_FEE;
   const grandTotal = roundMoney(subtotalSale + deliveryFee);
-  const freeShippingRemaining = Math.max(0, roundMoney(499 - subtotalSale));
+  const freeShippingRemaining = Math.max(0, roundMoney(FREE_DELIVERY_THRESHOLD - subtotalSale));
+  const maxEta = items.reduce(
+    (max, item) => Math.max(max, Math.min(20, Math.max(10, Number(item.product.delivery_mins) || 12))),
+    selectedHub?.etaMins || 12
+  );
 
   return (
     <div className="drawer-backdrop" onClick={onClose}>
       <aside className="drawer" onClick={(e) => e.stopPropagation()}>
         <div className="drawer-header">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <ShoppingBag size={20} />
-            <h2 style={{ margin: 0, fontSize: '1.1rem' }}>My Cart ({totalUnits})</h2>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <ShoppingBag size={20} />
+              <h2 style={{ margin: 0, fontSize: '1.1rem' }}>My Cart ({totalUnits})</h2>
+            </div>
+            {items.length > 0 && (
+              <div style={{ fontSize: '0.75rem', opacity: 0.92, marginTop: 2, display: 'flex', alignItems: 'center', gap: 4 }}>
+                <Zap size={12} fill="#ffe500" color="#ffe500" />
+                Delivery in <strong>{maxEta} mins</strong> • {selectedHub?.area || 'Nearest Hub'}
+              </div>
+            )}
           </div>
           <button
             type="button"
@@ -42,31 +56,24 @@ export default function CartDrawer({
         <div className="drawer-body">
           {items.length === 0 ? (
             <div className="panel" style={{ textAlign: 'center', padding: '56px 16px' }}>
-              <ShoppingBag size={44} style={{ margin: '0 auto 12px', color: 'var(--fk-blue)' }} />
-              <p style={{ fontWeight: 700, margin: '0 0 6px' }}>Your cart is empty!</p>
+              <Zap size={44} style={{ margin: '0 auto 12px', color: 'var(--fk-blue)' }} />
+              <p style={{ fontWeight: 700, margin: '0 0 6px' }}>Your express basket is empty!</p>
               <p style={{ fontSize: '0.86rem', color: 'var(--ink-subtle)', margin: 0 }}>
-                Add items to your cart to avail offers and place an order.
+                Add daily essentials, snacks, or electronics for 10–20 min doorstep delivery.
               </p>
             </div>
           ) : (
             <>
-              <div
-                className="panel"
-                style={{
-                  marginBottom: 10,
-                  padding: '10px 12px',
-                  fontSize: '0.82rem',
-                  fontWeight: 600,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  color: freeShippingRemaining === 0 ? 'var(--fk-green)' : 'var(--fk-blue)',
-                }}
-              >
-                <Truck size={16} />
-                {freeShippingRemaining === 0
-                  ? 'You qualify for FREE Delivery!'
-                  : `Add ${formatMoney(freeShippingRemaining)} more to get FREE Delivery`}
+              <div className="qc-delivery-banner" style={{ marginBottom: 10 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700, fontSize: '0.84rem', color: '#065f46' }}>
+                  <Clock size={16} color="#059669" />
+                  <span>Shipment of {totalUnits} item{totalUnits > 1 ? 's' : ''} in {maxEta} mins</span>
+                </div>
+                <div style={{ fontSize: '0.78rem', color: freeShippingRemaining === 0 ? '#047857' : 'var(--fk-blue)', fontWeight: 600, marginTop: 4 }}>
+                  {freeShippingRemaining === 0
+                    ? '✓ Unlocked FREE 10–20 min express delivery!'
+                    : `Add ${formatMoney(freeShippingRemaining)} more for FREE 10–20 min delivery`}
+                </div>
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -89,8 +96,11 @@ export default function CartDrawer({
                         <div style={{ fontWeight: 500, fontSize: '0.88rem', marginBottom: 4 }}>
                           {product.title}
                         </div>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--ink-subtle)', marginBottom: 6 }}>
-                          Seller: {product.store_name || product.seller_name}
+                        <div style={{ fontSize: '0.74rem', color: 'var(--ink-subtle)', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                          <span>{product.unit_label || product.store_name || product.seller_name}</span>
+                          <span className="qc-eta-chip">
+                            <Zap size={10} /> {product.delivery_mins || 12} mins
+                          </span>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 10 }}>
                           <span style={{ fontWeight: 700, fontSize: '1rem' }}>
@@ -143,21 +153,21 @@ export default function CartDrawer({
         {items.length > 0 && (
           <div className="drawer-footer">
             <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--ink-subtle)', marginBottom: 8 }}>
-              PRICE DETAILS
+              BILL DETAILS
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: '0.88rem', marginBottom: 12 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span>Price ({totalUnits} item{totalUnits > 1 ? 's' : ''})</span>
+                <span>Item Total (MRP)</span>
                 <span>{formatMoney(subtotalMrp)}</span>
               </div>
               {totalSavings > 0 && (
                 <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--fk-green)', fontWeight: 600 }}>
-                  <span>Discount</span>
+                  <span>Instant Savings</span>
                   <span>−{formatMoney(totalSavings)}</span>
                 </div>
               )}
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span>Delivery Charges</span>
+                <span>Express Delivery ({maxEta} mins)</span>
                 <span style={{ color: deliveryFee === 0 ? 'var(--fk-green)' : 'inherit', fontWeight: 600 }}>
                   {deliveryFee === 0 ? 'FREE' : formatMoney(deliveryFee)}
                 </span>
@@ -172,12 +182,12 @@ export default function CartDrawer({
                   borderTop: '1px dashed var(--border)',
                 }}
               >
-                <span>Total Amount</span>
+                <span>To Pay</span>
                 <span>{formatMoney(grandTotal)}</span>
               </div>
               {totalSavings > 0 && (
                 <div style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--fk-green)' }}>
-                  You will save {formatMoney(totalSavings)} on this order
+                  You save {formatMoney(totalSavings)} + get it in {maxEta} mins!
                 </div>
               )}
             </div>
@@ -188,7 +198,7 @@ export default function CartDrawer({
               style={{ width: '100%', padding: '12px 16px', fontSize: '0.96rem' }}
               onClick={onCheckout}
             >
-              PLACE ORDER
+              <Zap size={16} /> PROCEED TO {maxEta}-MIN CHECKOUT
             </button>
             <div
               style={{
@@ -201,7 +211,7 @@ export default function CartDrawer({
                 color: 'var(--ink-subtle)',
               }}
             >
-              <ShieldCheck size={14} /> Safe & Secure Payments • 100% Authentic Products
+              <ShieldCheck size={14} /> Dispatched from {selectedHub?.hubName || 'local dark store'}
             </div>
           </div>
         )}

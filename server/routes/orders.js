@@ -5,6 +5,14 @@ import { computeOfferPricing, roundMoney } from '../pricing.js';
 
 const VALID_STATUSES = ['pending', 'confirmed', 'packed', 'shipped', 'delivered', 'cancelled'];
 
+const EXPRESS_RIDERS = [
+  { name: 'Vikram Rao', phone: '9845011223' },
+  { name: 'Arjun Nair', phone: '9845022334' },
+  { name: 'Karthik Gowda', phone: '9845033445' },
+  { name: 'Rohan Deshmukh', phone: '9845044556' },
+  { name: 'Sandeep Verma', phone: '9845055667' },
+];
+
 function computeAggregateOrderStatus(statuses) {
   if (statuses.length === 0) return 'pending';
   if (statuses.every((s) => s === 'cancelled')) return 'cancelled';
@@ -48,6 +56,8 @@ export function createOrdersRouter(db) {
       city,
       postal_code,
       payment_method = 'cod',
+      hub_name,
+      delivery_slot,
       items: directItems,
     } = req.body || {};
 
@@ -87,6 +97,7 @@ export function createOrdersRouter(db) {
 
       let subtotalMrp = 0;
       let subtotalSale = 0;
+      let maxDeliveryMins = 10;
       const preparedItems = [];
 
       for (const line of requestedLines) {
@@ -96,6 +107,11 @@ export function createOrdersRouter(db) {
         }
         if (product.stock < line.quantity) {
           throw new Error(`Only ${product.stock} left in stock for "${product.title}".`);
+        }
+
+        const itemEta = Math.min(20, Math.max(10, Number(product.delivery_mins) || 12));
+        if (itemEta > maxDeliveryMins) {
+          maxDeliveryMins = itemEta;
         }
 
         const pricing = computeOfferPricing({
@@ -143,17 +159,29 @@ export function createOrdersRouter(db) {
       }
 
       const totalDiscount = roundMoney(Math.max(0, subtotalMrp - subtotalSale));
-      const deliveryFee = subtotalSale >= 499 ? 0 : 40;
+      const deliveryFee = subtotalSale >= 199 ? 0 : 25;
       const totalAmount = roundMoney(subtotalSale + deliveryFee);
       const orderNumber = `FST-${new Date().getFullYear()}-${crypto.randomInt(100000, 999999)}`;
+      const etaMinutes = Math.min(20, Math.max(10, maxDeliveryMins));
+      const estimatedDeliveryAt = new Date(Date.now() + etaMinutes * 60 * 1000).toISOString();
+      const resolvedHub =
+        typeof hub_name === 'string' && hub_name.trim()
+          ? hub_name.trim().slice(0, 80)
+          : `${cleanCity} Dark Store`;
+      const resolvedSlot =
+        typeof delivery_slot === 'string' && delivery_slot.trim()
+          ? delivery_slot.trim().slice(0, 60)
+          : `${etaMinutes} Mins Express`;
+      const rider = EXPRESS_RIDERS[crypto.randomInt(0, EXPRESS_RIDERS.length)];
 
       const orderRes = db
         .prepare(`
           INSERT INTO orders (
             order_number, customer_id, customer_name, customer_phone,
             shipping_address, city, postal_code, payment_method,
-            subtotal_mrp, total_discount, delivery_fee, total_amount, status
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')
+            subtotal_mrp, total_discount, delivery_fee, total_amount,
+            eta_minutes, estimated_delivery_at, delivery_slot, hub_name, rider_name, rider_phone, status
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')
         `)
         .run(
           orderNumber,
@@ -167,7 +195,13 @@ export function createOrdersRouter(db) {
           subtotalMrp,
           totalDiscount,
           deliveryFee,
-          totalAmount
+          totalAmount,
+          etaMinutes,
+          estimatedDeliveryAt,
+          resolvedSlot,
+          resolvedHub,
+          rider.name,
+          rider.phone
         );
 
       const insertItem = db.prepare(`

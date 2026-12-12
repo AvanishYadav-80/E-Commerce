@@ -6,9 +6,11 @@ import {
   RefreshCw,
   Store,
   Trash2,
+  Zap,
 } from 'lucide-react';
 import { api } from '../utils/api.js';
 import { formatMoney, getOfferBadgeText } from '../utils/pricing.js';
+import { getStatusLabel } from '../utils/quickCommerce.js';
 import SellerProductForm from './SellerProductForm.jsx';
 
 const STATUS_OPTIONS = ['pending', 'confirmed', 'packed', 'shipped', 'delivered', 'cancelled'];
@@ -83,7 +85,7 @@ export default function SellerDashboard({ user, onCatalogChanged, onNotify }) {
             </h1>
           </div>
           <p style={{ margin: '4px 0 0', color: 'var(--ink-subtle)', fontSize: '0.9rem' }}>
-            Manage your product images, pricing offers, inventory, and customer order fulfillment.
+            Manage dark-store inventory, 10–20 min delivery SLAs, offers, and instant rider dispatch.
           </p>
         </div>
 
@@ -245,9 +247,13 @@ export default function SellerDashboard({ user, onCatalogChanged, onNotify }) {
                           <span className="status-badge status-cancelled">Archived / Hidden</span>
                         )}
                       </div>
-                      <div style={{ fontSize: '0.82rem', color: 'var(--ink-subtle)', marginTop: 4 }}>
-                        {p.category} {p.brand ? `• ${p.brand}` : ''} • Stock: <strong>{p.stock}</strong> •{' '}
-                        {p.images?.length || 0} image(s)
+                      <div style={{ fontSize: '0.82rem', color: 'var(--ink-subtle)', marginTop: 4, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                        <span>
+                          {p.category} {p.brand ? `• ${p.brand}` : ''} {p.unit_label ? `• ${p.unit_label}` : ''} • Stock: <strong>{p.stock}</strong>
+                        </span>
+                        <span className="qc-eta-chip">
+                          <Zap size={10} /> {p.delivery_mins || 12} mins SLA
+                        </span>
                       </div>
                     </div>
 
@@ -316,15 +322,19 @@ export default function SellerDashboard({ user, onCatalogChanged, onNotify }) {
                     }}
                   >
                     <div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                         <strong>{ord.order_number}</strong>
                         <span className={`status-badge status-${ord.seller_status}`}>
-                          {ord.seller_status}
+                          {getStatusLabel(ord.seller_status)}
+                        </span>
+                        <span className="qc-eta-chip">
+                          <Zap size={10} /> {ord.eta_minutes || 15}-Min SLA
                         </span>
                       </div>
                       <div style={{ fontSize: '0.82rem', color: 'var(--ink-subtle)', marginTop: 4 }}>
                         Customer: <strong>{ord.customer_name}</strong> ({ord.customer_phone}) •{' '}
-                        {ord.shipping_address}, {ord.city} {ord.postal_code} • Payment:{' '}
+                        {ord.shipping_address}, {ord.city} {ord.postal_code} • Hub:{' '}
+                        <strong>{ord.hub_name || `${ord.city} Dark Store`}</strong> •{' '}
                         {ord.payment_method.toUpperCase()}
                       </div>
                     </div>
@@ -338,7 +348,7 @@ export default function SellerDashboard({ user, onCatalogChanged, onNotify }) {
                       >
                         {STATUS_OPTIONS.map((st) => (
                           <option key={st} value={st}>
-                            Set: {st.charAt(0).toUpperCase() + st.slice(1)}
+                            Set: {getStatusLabel(st)}
                           </option>
                         ))}
                       </select>

@@ -42,6 +42,8 @@ export function formatProductRow(row) {
     images,
     rating: Number(row.rating) || 4.4,
     reviews_count: Number(row.reviews_count) || 85,
+    delivery_mins: Math.min(20, Math.max(10, Number(row.delivery_mins) || 12)),
+    unit_label: row.unit_label || '',
     is_active: Boolean(row.is_active),
     is_featured: Boolean(row.is_featured),
     created_at: row.created_at,
@@ -81,6 +83,11 @@ function validateProductPayload(body) {
   const offer_value = offer_type === 'none' ? 0 : Number(body.offer_value) || 0;
   const offer_label = typeof body.offer_label === 'string' ? body.offer_label.trim().slice(0, 40) : '';
   const stock = Math.max(0, Math.floor(Number(body.stock) || 0));
+  const rawDelivery = Number(body.delivery_mins);
+  const delivery_mins = Number.isFinite(rawDelivery)
+    ? Math.min(20, Math.max(10, Math.round(rawDelivery)))
+    : 12;
+  const unit_label = typeof body.unit_label === 'string' ? body.unit_label.trim().slice(0, 40) : '';
   const is_active = body.is_active === false || body.is_active === 'false' || body.is_active === 0 ? 0 : 1;
   const is_featured = body.is_featured === true || body.is_featured === 'true' || body.is_featured === 1 ? 1 : 0;
 
@@ -111,6 +118,8 @@ function validateProductPayload(body) {
       offer_value,
       offer_label,
       stock,
+      delivery_mins,
+      unit_label,
       is_active,
       is_featured,
     },
@@ -210,7 +219,7 @@ export function createProductsRouter(db, uploadsDir) {
   });
 
   router.get('/products', (req, res) => {
-    const { q = '', category = '', offers = '', sort = 'featured', seller_id = '' } = req.query;
+    const { q = '', category = '', offers = '', sort = 'featured', seller_id = '', max_eta = '' } = req.query;
     const conditions = ['p.is_active = 1'];
     const params = [];
 
@@ -227,6 +236,11 @@ export function createProductsRouter(db, uploadsDir) {
 
     if (offers === 'true' || offers === '1') {
       conditions.push("p.offer_type != 'none' AND p.offer_value > 0");
+    }
+
+    if (max_eta && Number.isFinite(Number(max_eta))) {
+      conditions.push('p.delivery_mins <= ?');
+      params.push(Number(max_eta));
     }
 
     if (seller_id && Number.isFinite(Number(seller_id))) {
@@ -250,6 +264,8 @@ export function createProductsRouter(db, uploadsDir) {
       products.sort((a, b) => b.sale_price - a.sale_price);
     } else if (sort === 'discount') {
       products.sort((a, b) => b.discount_percent - a.discount_percent || b.discount_amount - a.discount_amount);
+    } else if (sort === 'fastest') {
+      products.sort((a, b) => a.delivery_mins - b.delivery_mins || b.is_featured - a.is_featured);
     } else if (sort === 'newest') {
       products.sort((a, b) => b.id - a.id);
     }
@@ -311,8 +327,8 @@ export function createProductsRouter(db, uploadsDir) {
         INSERT INTO products (
           seller_id, title, description, category, brand,
           mrp, offer_type, offer_value, offer_label,
-          stock, images_json, is_active, is_featured
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          stock, images_json, delivery_mins, unit_label, is_active, is_featured
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `)
       .run(
         req.user.id,
@@ -326,6 +342,8 @@ export function createProductsRouter(db, uploadsDir) {
         d.offer_label,
         d.stock,
         JSON.stringify(images),
+        d.delivery_mins,
+        d.unit_label,
         d.is_active,
         d.is_featured
       );
@@ -382,7 +400,7 @@ export function createProductsRouter(db, uploadsDir) {
       UPDATE products
       SET title = ?, description = ?, category = ?, brand = ?,
           mrp = ?, offer_type = ?, offer_value = ?, offer_label = ?,
-          stock = ?, images_json = ?, is_active = ?, is_featured = ?,
+          stock = ?, images_json = ?, delivery_mins = ?, unit_label = ?, is_active = ?, is_featured = ?,
           updated_at = datetime('now')
       WHERE id = ? AND seller_id = ?
     `).run(
@@ -396,6 +414,8 @@ export function createProductsRouter(db, uploadsDir) {
       d.offer_label,
       d.stock,
       JSON.stringify(images),
+      d.delivery_mins,
+      d.unit_label,
       d.is_active,
       d.is_featured,
       id,

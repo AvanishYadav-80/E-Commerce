@@ -6,10 +6,6 @@ import path from 'node:path';
  * work 100% offline with crisp visuals.
  */
 export function ensureSeedImages(uploadsDir) {
-  const realDir = path.join(uploadsDir, 'seed', 'real');
-  if (fs.existsSync(realDir) && fs.readdirSync(realDir).some((f) => /\.(jpg|jpeg|png|webp)$/i.test(f))) {
-    return;
-  }
   const seedDir = path.join(uploadsDir, 'seed');
   fs.mkdirSync(seedDir, { recursive: true });
 
@@ -123,6 +119,74 @@ export function ensureSeedImages(uploadsDir) {
              <rect x="176" y="160" width="48" height="22" rx="4" fill="#94a3b8"/>
              <path d="M180 218 L220 218 L214 252 L186 252 Z" fill="#fb7185"/>
              <circle cx="200" cy="134" r="10" fill="#fb7185"/>`
+    },
+    {
+      file: 'milk.svg',
+      bg1: '#eff6ff',
+      bg2: '#dbeafe',
+      accent: '#1d4ed8',
+      title: 'FARM FRESH',
+      icon: `<path d="M150 130 L250 130 L264 162 L264 282 L136 282 L136 162 Z" fill="#ffffff" stroke="#1d4ed8" stroke-width="6" stroke-linejoin="round"/>
+             <path d="M150 130 L164 102 L236 102 L250 130 Z" fill="#3b82f6"/>
+             <rect x="150" y="182" width="100" height="62" rx="8" fill="#dbeafe"/>
+             <circle cx="200" cy="213" r="18" fill="#1d4ed8"/>
+             <path d="M192 213 C192 204, 208 204, 208 213 C208 222, 192 222, 192 213 Z" fill="#fff"/>`
+    },
+    {
+      file: 'avocado.svg',
+      bg1: '#ecfdf5',
+      bg2: '#d1fae5',
+      accent: '#047857',
+      title: 'FRESH GREENS',
+      icon: `<ellipse cx="200" cy="196" rx="64" ry="84" fill="#065f46"/>
+             <ellipse cx="200" cy="200" rx="50" ry="68" fill="#a7f3d0"/>
+             <circle cx="200" cy="218" r="24" fill="#92400e"/>
+             <circle cx="194" cy="212" r="7" fill="#b45309" opacity="0.6"/>`
+    },
+    {
+      file: 'coffee-pack.svg',
+      bg1: '#fef3c7',
+      bg2: '#fde68a',
+      accent: '#92400e',
+      title: 'COLD BREW',
+      icon: `<rect x="148" y="114" width="104" height="170" rx="22" fill="#78350f"/>
+             <rect x="162" y="100" width="76" height="18" rx="6" fill="#451a03"/>
+             <rect x="160" y="156" width="80" height="72" rx="10" fill="#fef3c7"/>
+             <circle cx="200" cy="192" r="18" fill="#92400e"/>`
+    },
+    {
+      file: 'snacks.svg',
+      bg1: '#fff1f2',
+      bg2: '#ffe4e6',
+      accent: '#be123c',
+      title: 'CRUNCH PACK',
+      icon: `<rect x="128" y="116" width="144" height="168" rx="16" fill="#e11d48"/>
+             <path d="M128 116 L272 116 L262 134 L138 134 Z" fill="#fb7185"/>
+             <path d="M128 284 L272 284 L262 266 L138 266 Z" fill="#fb7185"/>
+             <circle cx="200" cy="198" r="42" fill="#fef08a"/>
+             <text x="200" y="206" text-anchor="middle" fill="#be123c" font-family="sans-serif" font-size="22" font-weight="800">CRISPS</text>`
+    },
+    {
+      file: 'charger.svg',
+      bg1: '#f0fdf4',
+      bg2: '#dcfce7',
+      accent: '#15803d',
+      title: '65W GAN',
+      icon: `<rect x="148" y="140" width="104" height="120" rx="18" fill="#1e293b"/>
+             <rect x="170" y="106" width="14" height="34" rx="4" fill="#94a3b8"/>
+             <rect x="216" y="106" width="14" height="34" rx="4" fill="#94a3b8"/>
+             <path d="M206 168 L184 202 L202 202 L194 234 L218 196 L200 196 Z" fill="#4ade80"/>`
+    },
+    {
+      file: 'personal-care.svg',
+      bg1: '#f5f3ff',
+      bg2: '#ede9fe',
+      accent: '#6d28d9',
+      title: 'PURE CARE',
+      icon: `<rect x="156" y="138" width="88" height="144" rx="20" fill="#7c3aed"/>
+             <rect x="184" y="108" width="32" height="30" rx="6" fill="#ddd6fe"/>
+             <path d="M180 108 L224 108 L224 98 L194 98" fill="none" stroke="#5b21b6" stroke-width="8" stroke-linecap="round"/>
+             <rect x="172" y="176" width="56" height="64" rx="8" fill="#f5f3ff"/>`
     }
   ];
 

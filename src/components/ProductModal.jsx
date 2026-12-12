@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { ShieldCheck, ShoppingCart, Star, Store, Tag, Truck, X, Zap } from 'lucide-react';
+import { Clock, MapPin, ShieldCheck, ShoppingCart, Star, Store, Tag, X, Zap } from 'lucide-react';
 import { formatMoney, getOfferBadgeText } from '../utils/pricing.js';
+import { FREE_DELIVERY_THRESHOLD } from '../utils/quickCommerce.js';
 
-export default function ProductModal({ product, onClose, onAddToCart, onBuyNow }) {
+export default function ProductModal({ product, selectedHub, onClose, onAddToCart, onBuyNow }) {
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [qty, setQty] = useState(1);
 
@@ -11,6 +12,7 @@ export default function ProductModal({ product, onClose, onAddToCart, onBuyNow }
   const activeImg = images[selectedIdx] || images[0];
   const offerText = getOfferBadgeText(product);
   const outOfStock = product.stock <= 0;
+  const deliveryMins = product.delivery_mins || 12;
 
   return (
     <div className="backdrop" onClick={onClose}>
@@ -18,7 +20,7 @@ export default function ProductModal({ product, onClose, onAddToCart, onBuyNow }
         <div className="modal-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <span style={{ fontSize: '0.82rem', color: 'var(--ink-subtle)', fontWeight: 600 }}>
-              Home › {product.category} {product.brand ? `› ${product.brand}` : ''}
+              Minutes › {product.category} {product.brand ? `› ${product.brand}` : ''}
             </span>
           </div>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Close">
@@ -51,8 +53,11 @@ export default function ProductModal({ product, onClose, onAddToCart, onBuyNow }
                 alt={product.title}
                 style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }}
               />
+              <span className="qc-card-eta" style={{ top: 10, left: 10 }}>
+                <Zap size={11} fill="currentColor" /> {deliveryMins} MINS DELIVERY
+              </span>
               {offerText && (
-                <span className="fk-deal-tag" style={{ top: 10, bottom: 'auto', left: 10 }}>
+                <span className="fk-deal-tag" style={{ bottom: 10, left: 10 }}>
                   {offerText}
                 </span>
               )}
@@ -101,13 +106,20 @@ export default function ProductModal({ product, onClose, onAddToCart, onBuyNow }
                   onClick={() => onBuyNow(product, qty)}
                 >
                   <Zap size={17} />
-                  BUY NOW
+                  INSTANT BUY ({deliveryMins}m)
                 </button>
               </div>
             )}
           </div>
 
           <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6, flexWrap: 'wrap' }}>
+              <span className="qc-eta-chip">
+                <Clock size={12} /> Arrives in {deliveryMins} mins
+              </span>
+              {product.unit_label && <span className="qc-unit-pill">{product.unit_label}</span>}
+            </div>
+
             <h2 style={{ margin: '0 0 8px', fontSize: '1.3rem', fontWeight: 500, lineHeight: 1.35 }}>
               {product.title}
             </h2>
@@ -121,13 +133,13 @@ export default function ProductModal({ product, onClose, onAddToCart, onBuyNow }
                 {Number(product.reviews_count || 120).toLocaleString('en-IN')} Ratings & Reviews
               </span>
               <span className="fk-assured" style={{ marginLeft: 4 }}>
-                <ShieldCheck size={12} /> Assured
+                <ShieldCheck size={12} /> Hyperlocal Express
               </span>
             </div>
 
             {product.has_offer && (
               <div style={{ color: 'var(--fk-green)', fontWeight: 700, fontSize: '0.84rem', marginBottom: 4 }}>
-                Special Price
+                Instant Deal Price
               </div>
             )}
 
@@ -147,8 +159,20 @@ export default function ProductModal({ product, onClose, onAddToCart, onBuyNow }
               )}
             </div>
 
+            <div className="qc-delivery-banner" style={{ marginBottom: 16 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700, color: '#065f46' }}>
+                <Zap size={16} fill="#059669" color="#059669" />
+                <span>Get it in {deliveryMins} minutes • No multi-day wait</span>
+              </div>
+              {selectedHub && (
+                <div style={{ fontSize: '0.78rem', color: '#047857', marginTop: 4, display: 'flex', alignItems: 'center', gap: 5 }}>
+                  <MapPin size={12} /> Dispatched from {selectedHub.hubName} to {selectedHub.area}
+                </div>
+              )}
+            </div>
+
             <div style={{ marginBottom: 16 }}>
-              <div style={{ fontWeight: 700, fontSize: '0.88rem', marginBottom: 8 }}>Available offers</div>
+              <div style={{ fontWeight: 700, fontSize: '0.88rem', marginBottom: 8 }}>Quick-Commerce Perks</div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: '0.84rem' }}>
                 {product.has_offer && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -159,9 +183,9 @@ export default function ProductModal({ product, onClose, onAddToCart, onBuyNow }
                   </div>
                 )}
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <Truck size={14} color="var(--fk-blue)" />
+                  <Zap size={14} color="var(--fk-blue)" />
                   <span>
-                    <strong>Delivery:</strong> Free Express Delivery on orders ₹499 and above
+                    <strong>Express Delivery:</strong> FREE on orders ₹{FREE_DELIVERY_THRESHOLD}+ (₹25 below)
                   </span>
                 </div>
               </div>
@@ -180,7 +204,7 @@ export default function ProductModal({ product, onClose, onAddToCart, onBuyNow }
                   </button>
                 </div>
                 <span style={{ fontSize: '0.8rem', color: 'var(--fk-green)', fontWeight: 600 }}>
-                  {product.stock} left in stock
+                  {product.stock} ready at dark store
                 </span>
               </div>
             )}
@@ -199,7 +223,8 @@ export default function ProductModal({ product, onClose, onAddToCart, onBuyNow }
             >
               <Store size={15} color="var(--fk-blue)" />
               <span>
-                Seller: <strong style={{ color: 'var(--fk-blue)' }}>{product.store_name || product.seller_name}</strong>
+                Dark Store Partner:{' '}
+                <strong style={{ color: 'var(--fk-blue)' }}>{product.store_name || product.seller_name}</strong>
               </span>
             </div>
 

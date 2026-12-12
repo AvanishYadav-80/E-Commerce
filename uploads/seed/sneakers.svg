@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#31102f" />
+      <stop offset="100%" stop-color="#4c1d95" />
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="45%" r="50%">
+      <stop offset="0%" stop-color="#f472b6" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#f472b6" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#g)" />
+  <circle cx="200" cy="195" r="160" fill="url(#glow)" />
+  <path d="M92 238 C100 185, 145 170, 178 148 L225 186 C255 202, 295 205, 310 236 L308 260 L92 260 Z" fill="#f472b6"/>
+             <path d="M88 256 L312 256 L306 274 L92 274 Z" fill="#f8fafc"/>
+             <line x1="176" y1="166" x2="208" y2="188" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+             <line x1="162" y1="178" x2="194" y2="200" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+  <text x="200" y="346" text-anchor="middle" fill="#f472b6" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="700" letter-spacing="4">AERO RUN</text>
+</svg>

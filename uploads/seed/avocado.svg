@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ecfdf5" />
+      <stop offset="100%" stop-color="#d1fae5" />
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="45%" r="50%">
+      <stop offset="0%" stop-color="#047857" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#047857" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#g)" />
+  <circle cx="200" cy="195" r="160" fill="url(#glow)" />
+  <ellipse cx="200" cy="196" rx="64" ry="84" fill="#065f46"/>
+             <ellipse cx="200" cy="200" rx="50" ry="68" fill="#a7f3d0"/>
+             <circle cx="200" cy="218" r="24" fill="#92400e"/>
+             <circle cx="194" cy="212" r="7" fill="#b45309" opacity="0.6"/>
+  <text x="200" y="346" text-anchor="middle" fill="#047857" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="700" letter-spacing="4">FRESH GREENS</text>
+</svg>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Heart, ShieldCheck, ShoppingCart, Star } from 'lucide-react';
+import { Clock, Heart, ShieldCheck, ShoppingCart, Star, Zap } from 'lucide-react';
 import { formatMoney, getOfferBadgeText } from '../utils/pricing.js';
 
 export default function ProductCard({ product, cartQuantity = 0, onView, onAddToCart, onUpdateQty }) {
@@ -7,6 +7,7 @@ export default function ProductCard({ product, cartQuantity = 0, onView, onAddTo
   const offerText = getOfferBadgeText(product);
   const coverImage = product.images?.[0] || '/uploads/seed/real/headphones.jpg';
   const outOfStock = product.stock <= 0;
+  const deliveryMins = product.delivery_mins || 12;
 
   return (
     <article className="fk-product-card">
@@ -21,11 +22,17 @@ export default function ProductCard({ product, cartQuantity = 0, onView, onAddTo
 
       <div className="fk-product-img-wrap" onClick={() => onView(product)}>
         <img src={coverImage} alt={product.title} loading="lazy" />
+        <span className="qc-card-eta">
+          <Zap size={10} fill="currentColor" /> {deliveryMins} MINS
+        </span>
         {offerText && <span className="fk-deal-tag">{offerText}</span>}
       </div>
 
-      <div style={{ fontSize: '0.73rem', color: 'var(--ink-subtle)', marginBottom: 3 }}>
-        {product.brand || product.category}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, fontSize: '0.73rem', color: 'var(--ink-subtle)', marginBottom: 3 }}>
+        <span>{product.brand || product.category}</span>
+        {product.unit_label && (
+          <span className="qc-unit-pill">{product.unit_label}</span>
+        )}
       </div>
 
       <h3 className="fk-product-title" onClick={() => onView(product)}>
@@ -42,7 +49,7 @@ export default function ProductCard({ product, cartQuantity = 0, onView, onAddTo
         </span>
         <span className="fk-assured">
           <ShieldCheck size={11} />
-          Assured
+          Express
         </span>
       </div>
 
@@ -58,11 +65,12 @@ export default function ProductCard({ product, cartQuantity = 0, onView, onAddTo
 
       <div className="fk-delivery-note">
         {outOfStock ? (
-          <span className="stock-out">Currently Out of Stock</span>
-        ) : product.sale_price >= 499 ? (
-          <span>Free delivery • {product.store_name || product.seller_name}</span>
+          <span className="stock-out">Currently Out of Stock at Hub</span>
         ) : (
-          <span>Delivery ₹40 (Free over ₹499)</span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: 'var(--fk-green)', fontWeight: 600 }}>
+            <Clock size={12} />
+            {deliveryMins} min delivery • {product.store_name || product.seller_name}
+          </span>
         )}
       </div>
 
@@ -95,7 +103,7 @@ export default function ProductCard({ product, cartQuantity = 0, onView, onAddTo
             onClick={() => onAddToCart(product, 1)}
           >
             <ShoppingCart size={14} />
-            {outOfStock ? 'OUT OF STOCK' : 'ADD TO CART'}
+            {outOfStock ? 'OUT OF STOCK' : 'ADD IN 1 CLICK'}
           </button>
         )}
       </div>

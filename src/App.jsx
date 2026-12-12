@@ -1,15 +1,19 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   CheckCircle2,
+  Clock,
   Coffee,
+  Cookie,
   Headphones,
   Laptop,
   LayoutGrid,
+  Leaf,
+  Milk,
   Shirt,
   ShoppingBag,
   Smartphone,
+  Sparkles,
   Store,
-  Tag,
   Watch,
   Zap,
 } from 'lucide-react';
@@ -22,8 +26,10 @@ import ProductCard from './components/ProductCard.jsx';
 import ProductModal from './components/ProductModal.jsx';
 import SellerDashboard from './components/SellerDashboard.jsx';
 import { api } from './utils/api.js';
+import { DARK_STORE_HUBS, FREE_DELIVERY_THRESHOLD } from './utils/quickCommerce.js';
 
 const GUEST_CART_KEY = 'fastkart_guest_cart_v1';
+const HUB_STORAGE_KEY = 'fastkart_hub_id_v1';
 
 function readGuestCart() {
   try {
@@ -35,8 +41,22 @@ function readGuestCart() {
   }
 }
 
+function readSavedHub() {
+  try {
+    const id = localStorage.getItem(HUB_STORAGE_KEY);
+    return DARK_STORE_HUBS.find((h) => h.id === id) || DARK_STORE_HUBS[0];
+  } catch {
+    return DARK_STORE_HUBS[0];
+  }
+}
+
 function getCategoryIcon(categoryName) {
   const lower = categoryName.toLowerCase();
+  if (lower.includes('produce') || lower.includes('fresh')) return Leaf;
+  if (lower.includes('dairy') || lower.includes('milk') || lower.includes('breakfast')) return Milk;
+  if (lower.includes('beverage') || lower.includes('coffee')) return Coffee;
+  if (lower.includes('snack') || lower.includes('munch')) return Cookie;
+  if (lower.includes('care') || lower.includes('beauty')) return Sparkles;
   if (lower.includes('mobile') || lower.includes('phone')) return Smartphone;
   if (lower.includes('audio')) return Headphones;
   if (lower.includes('electr') || lower.includes('laptop')) return Laptop;
@@ -55,10 +75,12 @@ export default function App() {
   const [categories, setCategories] = useState([]);
   const [loadingProducts, setLoadingProducts] = useState(true);
 
+  const [selectedHub, setSelectedHub] = useState(readSavedHub);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [offersOnly, setOffersOnly] = useState(false);
-  const [sortBy, setSortBy] = useState('featured');
+  const [under12Only, setUnder12Only] = useState(false);
+  const [sortBy, setSortBy] = useState('fastest');
 
   const [cartItems, setCartItems] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
@@ -79,6 +101,16 @@ export default function App() {
     return () => clearTimeout(id);
   }, [toast]);
 
+  function handleSelectHub(hub) {
+    setSelectedHub(hub);
+    try {
+      localStorage.setItem(HUB_STORAGE_KEY, hub.id);
+    } catch {
+      // ignore storage errors
+    }
+    showToast(`Switched to ${hub.hubName} (${hub.etaRange})`);
+  }
+
   const loadCatalog = useCallback(async () => {
     setLoadingProducts(true);
     try {
@@ -87,6 +119,7 @@ export default function App() {
           q: searchQuery,
           category: selectedCategory === 'All' ? '' : selectedCategory,
           offers: offersOnly ? 'true' : '',
+          max_eta: under12Only ? '12' : '',
           sort: sortBy,
         }),
         api.getCategories(),
@@ -98,7 +131,7 @@ export default function App() {
     } finally {
       setLoadingProducts(false);
     }
-  }, [searchQuery, selectedCategory, offersOnly, sortBy, showToast]);
+  }, [searchQuery, selectedCategory, offersOnly, under12Only, sortBy, showToast]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -150,7 +183,7 @@ export default function App() {
       try {
         const res = await api.addToCart(product.id, quantity);
         setCartItems(res.items || []);
-        showToast(`Added "${product.title}" to cart`);
+        showToast(`Added "${product.title}" • ${product.delivery_mins || 12}-min delivery`);
       } catch (err) {
         showToast(err.message);
       }
@@ -172,7 +205,7 @@ export default function App() {
       localStorage.setItem(GUEST_CART_KEY, JSON.stringify(next));
       return next;
     });
-    showToast(`Added "${product.title}" to cart`);
+    showToast(`Added "${product.title}" • ${product.delivery_mins || 12}-min delivery`);
   }
 
   async function handleUpdateCartQty(productId, quantity) {
@@ -306,6 +339,8 @@ export default function App() {
         onLogout={handleLogout}
         offersOnly={offersOnly}
         onToggleOffers={setOffersOnly}
+        selectedHub={selectedHub}
+        onSelectHub={handleSelectHub}
       />
 
       {activeView === 'shop' && (
@@ -313,16 +348,28 @@ export default function App() {
           <div className="container fk-cat-inner">
             <button
               type="button"
-              className={`fk-cat-item ${selectedCategory === 'All' && !offersOnly ? 'active' : ''}`}
+              className={`fk-cat-item ${selectedCategory === 'All' && !offersOnly && !under12Only ? 'active' : ''}`}
               onClick={() => {
                 setSelectedCategory('All');
                 setOffersOnly(false);
+                setUnder12Only(false);
               }}
             >
               <span className="fk-cat-icon">
                 <LayoutGrid size={19} />
               </span>
-              <span>All Products</span>
+              <span>All Items</span>
+            </button>
+
+            <button
+              type="button"
+              className={`fk-cat-item ${under12Only ? 'active' : ''}`}
+              onClick={() => setUnder12Only((v) => !v)}
+            >
+              <span className="fk-cat-icon" style={{ background: '#ecfdf5', color: '#059669' }}>
+                <Clock size={19} />
+              </span>
+              <span>10–12 Mins</span>
             </button>
 
             <button
@@ -333,7 +380,7 @@ export default function App() {
               <span className="fk-cat-icon" style={{ background: '#fff3e0', color: '#fb641b' }}>
                 <Zap size={19} />
               </span>
-              <span>Top Offers</span>
+              <span>Flash Deals</span>
             </button>
 
             {categories.map((cat) => {
@@ -373,39 +420,39 @@ export default function App() {
           <section className="fk-hero-banner">
             <div>
               <span className="fk-hero-tag">
-                <Tag size={12} /> Big Savings Festival • Live Deals
+                <Zap size={12} fill="currentColor" /> 10–20 Min Delivery • {selectedHub.hubName}
               </span>
-              <h1>Top Electronics, Mobiles & Fashion at Unbeatable ₹ Prices</h1>
+              <h1>Groceries, Snacks & Electronics at Your Door in 10–20 Minutes</h1>
               <p>
-                Shop verified items with instant seller discounts and Free Delivery over ₹499 — or
-                join as a Seller to list products with real-time photos & offers.
+                No more waiting days for shipping. Order from nearby hyperlocal dark stores with
+                live rider tracking and Free Express Delivery on baskets ₹{FREE_DELIVERY_THRESHOLD}+.
               </p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
                 <button
                   type="button"
                   className="btn btn-orange"
-                  onClick={() => setOffersOnly((prev) => !prev)}
+                  onClick={() => setUnder12Only((prev) => !prev)}
                 >
                   <Zap size={16} />
-                  {offersOnly ? 'Show All Products' : 'Explore Deal of the Day'}
+                  {under12Only ? 'Show All (10–20m)' : 'Shop 10–12 Min Essentials'}
                 </button>
                 {user?.role === 'seller' ? (
                   <button
                     type="button"
                     className="btn"
-                    style={{ background: '#fff', color: '#2874f0' }}
+                    style={{ background: '#fff', color: '#0f172a' }}
                     onClick={() => setActiveView('seller')}
                   >
-                    <Store size={16} /> Open Seller Hub
+                    <Store size={16} /> Open Dark Store Hub
                   </button>
                 ) : (
                   <button
                     type="button"
                     className="btn"
-                    style={{ background: '#fff', color: '#2874f0' }}
+                    style={{ background: '#fff', color: '#0f172a' }}
                     onClick={() => setAuthModal({ mode: 'register', role: 'seller' })}
                   >
-                    <Store size={16} /> Sell on FastKart
+                    <Store size={16} /> Partner Dark Store
                   </button>
                 )}
               </div>
@@ -413,20 +460,20 @@ export default function App() {
 
             <div className="fk-hero-perks">
               <div className="fk-perk-box">
-                <strong>{activeOfferCount} Live Offers</strong>
-                <span>Up to 33% off across categories</span>
+                <strong>10–20 Mins</strong>
+                <span>Guaranteed hyperlocal arrival</span>
               </div>
               <div className="fk-perk-box">
                 <strong>Free Delivery</strong>
-                <span>On orders ₹499 & above</span>
+                <span>On orders ₹{FREE_DELIVERY_THRESHOLD} & above</span>
               </div>
               <div className="fk-perk-box">
-                <strong>₹ INR Pricing</strong>
-                <span>Transparent MRP & savings</span>
+                <strong>{activeOfferCount} Flash Offers</strong>
+                <span>Instant savings at checkout</span>
               </div>
               <div className="fk-perk-box">
-                <strong>Phone Login</strong>
-                <span>Fast CX & Seller access</span>
+                <strong>Live Rider ETA</strong>
+                <span>Real-time countdown tracking</span>
               </div>
             </div>
           </section>
@@ -435,18 +482,27 @@ export default function App() {
             <div className="fk-section-head">
               <div>
                 <h2>
-                  {offersOnly
-                    ? 'Top Deals & Offers'
+                  {under12Only
+                    ? '10–12 Min Superfast Essentials'
+                    : offersOnly
+                    ? 'Flash Deals & Instant Offers'
                     : selectedCategory === 'All'
-                    ? 'Best of FastKart Catalog'
+                    ? `Delivering to ${selectedHub.area} in ${selectedHub.etaRange}`
                     : selectedCategory}
                 </h2>
                 <span style={{ fontSize: '0.8rem', color: 'var(--ink-subtle)' }}>
-                  Showing {products.length} item{products.length === 1 ? '' : 's'}
+                  Showing {products.length} item{products.length === 1 ? '' : 's'} ready for immediate dispatch
                 </span>
               </div>
 
               <div className="fk-sort-bar">
+                <button
+                  type="button"
+                  className={`chip deal-chip ${under12Only ? 'active' : ''}`}
+                  onClick={() => setUnder12Only((v) => !v)}
+                >
+                  ⚡ Under 12 Mins
+                </button>
                 <button
                   type="button"
                   className={`chip deal-chip ${offersOnly ? 'active' : ''}`}
@@ -460,6 +516,7 @@ export default function App() {
                   onChange={(e) => setSortBy(e.target.value)}
                   aria-label="Sort products"
                 >
+                  <option value="fastest">Sort: Fastest Delivery (10–20m)</option>
                   <option value="featured">Sort: Relevance / Featured</option>
                   <option value="discount">Sort: Best Discount %</option>
                   <option value="price_asc">Price — Low to High</option>
@@ -471,13 +528,13 @@ export default function App() {
 
             {loadingProducts && authReady ? (
               <div style={{ textAlign: 'center', padding: 52, color: 'var(--ink-subtle)' }}>
-                Loading products...
+                Checking dark store inventory...
               </div>
             ) : products.length === 0 ? (
               <div style={{ textAlign: 'center', padding: 56 }}>
-                <h3 style={{ margin: '0 0 8px' }}>Sorry, no results found!</h3>
+                <h3 style={{ margin: '0 0 8px' }}>No matching items in this hub!</h3>
                 <p style={{ color: 'var(--ink-subtle)', margin: '0 0 16px' }}>
-                  Please check the spelling or try searching for something else.
+                  Try clearing filters or searching for another item.
                 </p>
                 <button
                   type="button"
@@ -486,9 +543,10 @@ export default function App() {
                     setSearchQuery('');
                     setSelectedCategory('All');
                     setOffersOnly(false);
+                    setUnder12Only(false);
                   }}
                 >
-                  View All Products
+                  View All Express Items
                 </button>
               </div>
             ) : (
@@ -511,6 +569,7 @@ export default function App() {
 
       <ProductModal
         product={selectedProduct}
+        selectedHub={selectedHub}
         onClose={() => setSelectedProduct(null)}
         onAddToCart={handleAddToCart}
         onBuyNow={handleBuyNow}
@@ -519,6 +578,7 @@ export default function App() {
       <CartDrawer
         isOpen={cartOpen}
         items={cartItems}
+        selectedHub={selectedHub}
         onClose={() => setCartOpen(false)}
         onUpdateQty={handleUpdateCartQty}
         onRemove={handleRemoveFromCart}
@@ -541,6 +601,7 @@ export default function App() {
         <CheckoutModal
           user={user}
           items={checkoutState.items}
+          selectedHub={selectedHub}
           isDirectBuy={checkoutState.isDirectBuy}
           onClose={() => setCheckoutState(null)}
           onViewOrders={() => {
@@ -552,7 +613,7 @@ export default function App() {
               setCartItems([]);
             }
             await loadCatalog();
-            showToast('Order placed successfully!');
+            showToast('Express order dispatched to dark store!');
           }}
         />
       )}

@@ -45,6 +45,8 @@ export function createDatabase(
       images_json TEXT NOT NULL DEFAULT '[]',
       rating REAL NOT NULL DEFAULT 4.4,
       reviews_count INTEGER NOT NULL DEFAULT 85,
+      delivery_mins INTEGER NOT NULL DEFAULT 12,
+      unit_label TEXT NOT NULL DEFAULT '',
       is_active INTEGER NOT NULL DEFAULT 1,
       is_featured INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
@@ -73,6 +75,12 @@ export function createDatabase(
       total_discount REAL NOT NULL,
       delivery_fee REAL NOT NULL DEFAULT 0,
       total_amount REAL NOT NULL,
+      eta_minutes INTEGER NOT NULL DEFAULT 15,
+      estimated_delivery_at TEXT NOT NULL DEFAULT '',
+      delivery_slot TEXT NOT NULL DEFAULT '10-20 Min Express',
+      hub_name TEXT NOT NULL DEFAULT '',
+      rider_name TEXT NOT NULL DEFAULT '',
+      rider_phone TEXT NOT NULL DEFAULT '',
       status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending', 'confirmed', 'packed', 'shipped', 'delivered', 'cancelled')),
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
@@ -93,9 +101,41 @@ export function createDatabase(
     );
   `);
 
+  migrateQuickCommerceSchema(db);
   seedInitialData(db, uploadsDir);
   upgradeLegacySeedImages(db, uploadsDir);
+  seedQuickCommerceEssentials(db);
   return db;
+}
+
+function migrateQuickCommerceSchema(db) {
+  const prodCols = new Set(db.prepare('PRAGMA table_info(products)').all().map((c) => c.name));
+  if (!prodCols.has('delivery_mins')) {
+    db.exec('ALTER TABLE products ADD COLUMN delivery_mins INTEGER NOT NULL DEFAULT 12;');
+  }
+  if (!prodCols.has('unit_label')) {
+    db.exec("ALTER TABLE products ADD COLUMN unit_label TEXT NOT NULL DEFAULT '';");
+  }
+
+  const orderCols = new Set(db.prepare('PRAGMA table_info(orders)').all().map((c) => c.name));
+  if (!orderCols.has('eta_minutes')) {
+    db.exec('ALTER TABLE orders ADD COLUMN eta_minutes INTEGER NOT NULL DEFAULT 15;');
+  }
+  if (!orderCols.has('estimated_delivery_at')) {
+    db.exec("ALTER TABLE orders ADD COLUMN estimated_delivery_at TEXT NOT NULL DEFAULT '';");
+  }
+  if (!orderCols.has('delivery_slot')) {
+    db.exec("ALTER TABLE orders ADD COLUMN delivery_slot TEXT NOT NULL DEFAULT '10-20 Min Express';");
+  }
+  if (!orderCols.has('hub_name')) {
+    db.exec("ALTER TABLE orders ADD COLUMN hub_name TEXT NOT NULL DEFAULT '';");
+  }
+  if (!orderCols.has('rider_name')) {
+    db.exec("ALTER TABLE orders ADD COLUMN rider_name TEXT NOT NULL DEFAULT '';");
+  }
+  if (!orderCols.has('rider_phone')) {
+    db.exec("ALTER TABLE orders ADD COLUMN rider_phone TEXT NOT NULL DEFAULT '';");
+  }
 }
 
 function pickRealOrFallback(uploadsDir, preferredFile, fallbackSvg) {
@@ -153,8 +193,8 @@ function seedInitialData(db, uploadsDir) {
     INSERT INTO products (
       seller_id, title, description, category, brand,
       mrp, offer_type, offer_value, offer_label,
-      stock, images_json, rating, reviews_count, is_active, is_featured
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
+      stock, images_json, rating, reviews_count, delivery_mins, unit_label, is_active, is_featured
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
   `);
 
   const demoProducts = [
@@ -167,11 +207,13 @@ function seedInitialData(db, uploadsDir) {
       mrp: 119900,
       offer_type: 'percent',
       offer_value: 18,
-      offer_label: 'Big Billion Deal',
+      offer_label: 'Express Tech Deal',
       stock: 12,
       images: [pickRealOrFallback(uploadsDir, 'phone.jpg', 'headphones.svg')],
       rating: 4.7,
       reviews_count: 4280,
+      delivery_mins: 16,
+      unit_label: '256 GB',
       featured: 1,
     },
     {
@@ -188,6 +230,8 @@ function seedInitialData(db, uploadsDir) {
       images: [pickRealOrFallback(uploadsDir, 'laptop.jpg', 'keyboard.svg')],
       rating: 4.8,
       reviews_count: 1540,
+      delivery_mins: 18,
+      unit_label: '16GB / 512GB',
       featured: 1,
     },
     {
@@ -204,6 +248,8 @@ function seedInitialData(db, uploadsDir) {
       images: [pickRealOrFallback(uploadsDir, 'headphones.jpg', 'headphones.svg')],
       rating: 4.6,
       reviews_count: 8920,
+      delivery_mins: 14,
+      unit_label: '1 unit',
       featured: 1,
     },
     {
@@ -220,6 +266,8 @@ function seedInitialData(db, uploadsDir) {
       images: [pickRealOrFallback(uploadsDir, 'keyboard.jpg', 'keyboard.svg')],
       rating: 4.5,
       reviews_count: 642,
+      delivery_mins: 15,
+      unit_label: '84 Keys',
       featured: 1,
     },
     {
@@ -236,6 +284,8 @@ function seedInitialData(db, uploadsDir) {
       images: [pickRealOrFallback(uploadsDir, 'watch.jpg', 'watch.svg')],
       rating: 4.6,
       reviews_count: 319,
+      delivery_mins: 17,
+      unit_label: '42 mm',
       featured: 1,
     },
     {
@@ -252,6 +302,8 @@ function seedInitialData(db, uploadsDir) {
       images: [pickRealOrFallback(uploadsDir, 'sneakers.jpg', 'sneakers.svg')],
       rating: 4.5,
       reviews_count: 2145,
+      delivery_mins: 19,
+      unit_label: '1 pair',
       featured: 1,
     },
     {
@@ -268,6 +320,8 @@ function seedInitialData(db, uploadsDir) {
       images: [pickRealOrFallback(uploadsDir, 'speaker.jpg', 'lamp.svg')],
       rating: 4.4,
       reviews_count: 5410,
+      delivery_mins: 13,
+      unit_label: '5th Gen',
       featured: 0,
     },
     {
@@ -284,6 +338,8 @@ function seedInitialData(db, uploadsDir) {
       images: [pickRealOrFallback(uploadsDir, 'sunglasses.jpg', 'backpack.svg')],
       rating: 4.5,
       reviews_count: 1180,
+      delivery_mins: 16,
+      unit_label: 'Standard Fit',
       featured: 0,
     },
     {
@@ -300,6 +356,8 @@ function seedInitialData(db, uploadsDir) {
       images: [pickRealOrFallback(uploadsDir, 'handbag.jpg', 'backpack.svg')],
       rating: 4.4,
       reviews_count: 740,
+      delivery_mins: 18,
+      unit_label: '1 unit',
       featured: 0,
     },
     {
@@ -316,6 +374,8 @@ function seedInitialData(db, uploadsDir) {
       images: [pickRealOrFallback(uploadsDir, 'tumbler.jpg', 'kettle.svg')],
       rating: 4.3,
       reviews_count: 410,
+      delivery_mins: 11,
+      unit_label: '450 ml',
       featured: 0,
     },
   ];
@@ -335,19 +395,24 @@ function seedInitialData(db, uploadsDir) {
       JSON.stringify(p.images),
       p.rating,
       p.reviews_count,
+      p.delivery_mins,
+      p.unit_label,
       p.featured
     );
   }
 
-  // Seed one initial customer order in Rupees
+  // Seed one initial customer order in Rupees with live quick-commerce ETA
   const orderNum = 'FST-2026-1001';
+  const etaMins = 14;
+  const estAt = new Date(Date.now() + etaMins * 60 * 1000).toISOString();
   const ordRes = db
     .prepare(`
       INSERT INTO orders (
         order_number, customer_id, customer_name, customer_phone,
         shipping_address, city, postal_code, payment_method,
-        subtotal_mrp, total_discount, delivery_fee, total_amount, status
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        subtotal_mrp, total_discount, delivery_fee, total_amount,
+        eta_minutes, estimated_delivery_at, delivery_slot, hub_name, rider_name, rider_phone, status
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `)
     .run(
       orderNum,
@@ -362,6 +427,12 @@ function seedInitialData(db, uploadsDir) {
       4980,
       0,
       19920,
+      etaMins,
+      estAt,
+      '10-20 Min Express',
+      'Indiranagar Dark Store (0.8 km)',
+      'Vikram Rao',
+      '9845011223',
       'confirmed'
     );
 
@@ -383,4 +454,168 @@ function seedInitialData(db, uploadsDir) {
     19920,
     'confirmed'
   );
+}
+
+function seedQuickCommerceEssentials(db) {
+  const seller =
+    db.prepare("SELECT id FROM users WHERE role = 'seller' ORDER BY id ASC LIMIT 1").get() ||
+    db.prepare('SELECT id FROM users ORDER BY id ASC LIMIT 1').get();
+  if (!seller) return;
+
+  // Ensure existing seeded products have distinct realistic 10-20 min ETAs & unit labels
+  const existingEtas = [
+    ['Apple iPhone 13 Pro (Graphite, 256 GB)', 16, '256 GB'],
+    ['Apple MacBook Pro 14-inch M3 (Space Grey, 16GB/512GB)', 18, '16GB / 512GB'],
+    ['Sennheiser Studio Wireless Over-Ear Headphones', 14, '1 unit'],
+    ['Kinetix Pro 75% Compact Mechanical Keyboard', 15, '84 Keys'],
+    ['Timex Indiglo Chronograph Analog Watch', 17, '42 mm'],
+    ['Nike Air Max 90 Running Sneakers (Blue & White)', 19, '1 pair'],
+    ['Amazon Echo Dot Smart Speaker with Alexa', 13, '5th Gen'],
+    ['Ray-Ban Classic Aviator Polarized Sunglasses', 16, 'Standard Fit'],
+    ['Cognac Full-Grain Leather Buckle Barrel Handbag', 18, '1 unit'],
+    ['Double-Wall Insulated Travel Coffee Tumbler (450 ml)', 11, '450 ml'],
+  ];
+  const patchEta = db.prepare(
+    "UPDATE products SET delivery_mins = ?, unit_label = ? WHERE title = ? AND (unit_label = '' OR delivery_mins = 12)"
+  );
+  for (const [title, mins, unit] of existingEtas) {
+    patchEta.run(mins, unit, title);
+  }
+
+  const essentials = [
+    {
+      title: 'Farm-Fresh A2 Gir Cow Full Cream Milk',
+      description: 'Chilled, preservative-free A2 whole milk delivered straight from temperature-controlled dark store chillers in 10 minutes.',
+      category: 'Dairy & Breakfast',
+      brand: 'Country Delight',
+      mrp: 95,
+      offer_type: 'flat',
+      offer_value: 10,
+      offer_label: 'Morning Fresh',
+      stock: 65,
+      images: ['/uploads/seed/milk.svg'],
+      rating: 4.8,
+      reviews_count: 1840,
+      delivery_mins: 10,
+      unit_label: '1 Litre',
+      featured: 1,
+    },
+    {
+      title: 'Imported Hass Avocados (Ready to Eat)',
+      description: 'Creamy, hand-sorted ripe Hass avocados ideal for toast, guacamole, and salads. Cold-chain stored for peak freshness.',
+      category: 'Fresh Produce',
+      brand: 'FreshHarvest',
+      mrp: 299,
+      offer_type: 'percent',
+      offer_value: 20,
+      offer_label: '10-Min Harvest',
+      stock: 40,
+      images: ['/uploads/seed/avocado.svg'],
+      rating: 4.7,
+      reviews_count: 920,
+      delivery_mins: 10,
+      unit_label: '2 pcs (350 g)',
+      featured: 1,
+    },
+    {
+      title: 'Blue Tokai Chilled Vietnamese Cold Brew',
+      description: 'Slow-steeped 100% Arabica cold brew bottle ready to pour over ice for an instant afternoon caffeine boost.',
+      category: 'Beverages',
+      brand: 'Blue Tokai',
+      mrp: 160,
+      offer_type: 'percent',
+      offer_value: 15,
+      offer_label: 'Chilled Delivery',
+      stock: 50,
+      images: ['/uploads/seed/coffee-pack.svg'],
+      rating: 4.8,
+      reviews_count: 1320,
+      delivery_mins: 11,
+      unit_label: '250 ml',
+      featured: 1,
+    },
+    {
+      title: 'Kettle Cooked Himalayan Pink Salt Potato Crisps',
+      description: 'Thick-cut crunchy kettle chips cooked in sunflower oil with mineral-rich Himalayan pink salt.',
+      category: 'Snacks & Munchies',
+      brand: 'CrispCraft',
+      mrp: 120,
+      offer_type: 'flat',
+      offer_value: 20,
+      offer_label: 'Snack Rush',
+      stock: 80,
+      images: ['/uploads/seed/snacks.svg'],
+      rating: 4.6,
+      reviews_count: 2450,
+      delivery_mins: 10,
+      unit_label: '150 g Pack',
+      featured: 0,
+    },
+    {
+      title: 'Anker 65W GaN Dual USB-C Fast Wall Charger',
+      description: 'Ultra-compact PowerIQ 3.0 GaN fast adapter capable of charging laptops, tablets, and phones simultaneously.',
+      category: 'Electronics',
+      brand: 'Anker',
+      mrp: 3499,
+      offer_type: 'percent',
+      offer_value: 25,
+      offer_label: '12-Min Tech',
+      stock: 28,
+      images: ['/uploads/seed/charger.svg'],
+      rating: 4.8,
+      reviews_count: 3110,
+      delivery_mins: 12,
+      unit_label: '65W Adapter',
+      featured: 1,
+    },
+    {
+      title: 'Botanical Aloe & Tea Tree Hydrating Hand Wash',
+      description: 'pH-balanced gentle foaming cleanser enriched with organic aloe vera and essential oils for daily hygiene.',
+      category: 'Personal Care',
+      brand: 'PureRoot',
+      mrp: 249,
+      offer_type: 'percent',
+      offer_value: 20,
+      offer_label: 'Daily Essential',
+      stock: 55,
+      images: ['/uploads/seed/personal-care.svg'],
+      rating: 4.5,
+      reviews_count: 680,
+      delivery_mins: 11,
+      unit_label: '300 ml Pump',
+      featured: 0,
+    },
+  ];
+
+  const checkExists = db.prepare('SELECT id FROM products WHERE title = ?');
+  const insertEssential = db.prepare(`
+    INSERT INTO products (
+      seller_id, title, description, category, brand,
+      mrp, offer_type, offer_value, offer_label,
+      stock, images_json, rating, reviews_count, delivery_mins, unit_label, is_active, is_featured
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
+  `);
+
+  for (const item of essentials) {
+    if (!checkExists.get(item.title)) {
+      insertEssential.run(
+        seller.id,
+        item.title,
+        item.description,
+        item.category,
+        item.brand,
+        item.mrp,
+        item.offer_type,
+        item.offer_value,
+        item.offer_label,
+        item.stock,
+        JSON.stringify(item.images),
+        item.rating,
+        item.reviews_count,
+        item.delivery_mins,
+        item.unit_label,
+        item.featured
+      );
+    }
+  }
 }
