@@ -104,7 +104,7 @@ export function createDatabase(
   migrateQuickCommerceSchema(db);
   seedInitialData(db, uploadsDir);
   upgradeLegacySeedImages(db, uploadsDir);
-  seedQuickCommerceEssentials(db);
+  seedQuickCommerceEssentials(db, uploadsDir);
   return db;
 }
 
@@ -456,7 +456,7 @@ function seedInitialData(db, uploadsDir) {
   );
 }
 
-function seedQuickCommerceEssentials(db) {
+function seedQuickCommerceEssentials(db, uploadsDir) {
   const seller =
     db.prepare("SELECT id FROM users WHERE phone = '9999988888' AND role = 'seller'").get() ||
     db.prepare("SELECT id FROM users WHERE role = 'seller' ORDER BY id ASC LIMIT 1").get() ||
@@ -501,7 +501,7 @@ function seedQuickCommerceEssentials(db) {
       offer_value: 10,
       offer_label: 'Morning Fresh',
       stock: 65,
-      images: ['/uploads/seed/milk.svg'],
+      images: [pickRealOrFallback(uploadsDir, 'milk.jpg', 'milk.svg')],
       rating: 4.8,
       reviews_count: 1840,
       delivery_mins: 10,
@@ -518,7 +518,7 @@ function seedQuickCommerceEssentials(db) {
       offer_value: 20,
       offer_label: '10-Min Harvest',
       stock: 40,
-      images: ['/uploads/seed/avocado.svg'],
+      images: [pickRealOrFallback(uploadsDir, 'avocado.jpg', 'avocado.svg')],
       rating: 4.7,
       reviews_count: 920,
       delivery_mins: 10,
@@ -535,7 +535,7 @@ function seedQuickCommerceEssentials(db) {
       offer_value: 15,
       offer_label: 'Chilled Delivery',
       stock: 50,
-      images: ['/uploads/seed/coffee-pack.svg'],
+      images: [pickRealOrFallback(uploadsDir, 'coffee-pack.jpg', 'coffee-pack.svg')],
       rating: 4.8,
       reviews_count: 1320,
       delivery_mins: 11,
@@ -552,7 +552,7 @@ function seedQuickCommerceEssentials(db) {
       offer_value: 20,
       offer_label: 'Snack Rush',
       stock: 80,
-      images: ['/uploads/seed/snacks.svg'],
+      images: [pickRealOrFallback(uploadsDir, 'snacks.jpg', 'snacks.svg')],
       rating: 4.6,
       reviews_count: 2450,
       delivery_mins: 10,
@@ -569,7 +569,7 @@ function seedQuickCommerceEssentials(db) {
       offer_value: 25,
       offer_label: '12-Min Tech',
       stock: 28,
-      images: ['/uploads/seed/charger.svg'],
+      images: [pickRealOrFallback(uploadsDir, 'charger.jpg', 'charger.svg')],
       rating: 4.8,
       reviews_count: 3110,
       delivery_mins: 12,
@@ -586,7 +586,7 @@ function seedQuickCommerceEssentials(db) {
       offer_value: 20,
       offer_label: 'Daily Essential',
       stock: 55,
-      images: ['/uploads/seed/personal-care.svg'],
+      images: [pickRealOrFallback(uploadsDir, 'personal-care.jpg', 'personal-care.svg')],
       rating: 4.5,
       reviews_count: 680,
       delivery_mins: 11,
@@ -595,7 +595,9 @@ function seedQuickCommerceEssentials(db) {
     },
   ];
 
-  const checkExists = db.prepare('SELECT id FROM products WHERE title = ?');
+  const checkExists = db.prepare('SELECT id, images_json FROM products WHERE title = ?');
+  const updateProdImg = db.prepare('UPDATE products SET images_json = ? WHERE id = ?');
+  const updateOrderImg = db.prepare('UPDATE order_items SET product_image = ? WHERE product_title = ? AND product_image LIKE ?');
   const insertEssential = db.prepare(`
     INSERT INTO products (
       seller_id, title, description, category, brand,
@@ -605,7 +607,8 @@ function seedQuickCommerceEssentials(db) {
   `);
 
   for (const item of essentials) {
-    if (!checkExists.get(item.title)) {
+    const existing = checkExists.get(item.title);
+    if (!existing) {
       insertEssential.run(
         seller.id,
         item.title,
@@ -624,6 +627,11 @@ function seedQuickCommerceEssentials(db) {
         item.unit_label,
         item.featured
       );
+    } else if (existing.images_json.includes('.svg')) {
+      updateProdImg.run(JSON.stringify(item.images), existing.id);
+    }
+    if (item.images[0] && !item.images[0].endsWith('.svg')) {
+      updateOrderImg.run(item.images[0], item.title, '%.svg');
     }
   }
 }

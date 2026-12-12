@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Heart, Star, Zap } from 'lucide-react';
+import { Heart, Plus, Star, Zap } from 'lucide-react';
 import { formatMoney, getOfferBadgeText } from '../utils/pricing.js';
 
 export default function ProductCard({ product, cartQuantity = 0, onView, onAddToCart, onUpdateQty }) {
@@ -11,65 +11,63 @@ export default function ProductCard({ product, cartQuantity = 0, onView, onAddTo
 
   return (
     <article className="fk-product-card">
-      <button
-        type="button"
-        className={`fk-wishlist-btn ${liked ? 'liked' : ''}`}
-        onClick={() => setLiked((v) => !v)}
-        aria-label="Toggle wishlist"
-      >
-        <Heart size={15} fill={liked ? '#ef4444' : 'none'} />
-      </button>
-
       <div className="fk-product-img-wrap" onClick={() => onView(product)}>
         <img src={coverImage} alt={product.title} loading="lazy" />
         <span className="qc-card-eta">
           <Zap size={10} fill="currentColor" /> {deliveryMins} MINS
         </span>
+        <button
+          type="button"
+          className={`fk-wishlist-btn ${liked ? 'liked' : ''}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            setLiked((v) => !v);
+          }}
+          aria-label="Toggle wishlist"
+        >
+          <Heart size={14} fill={liked ? '#ef4444' : 'none'} />
+        </button>
         {offerText && <span className="fk-deal-tag">{offerText}</span>}
       </div>
 
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 6,
-          fontSize: '0.72rem',
-          color: 'var(--ink-subtle)',
-          marginBottom: 4,
-        }}
-      >
-        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-          {product.brand || product.category}
-        </span>
-        {product.unit_label && <span className="qc-unit-pill">{product.unit_label}</span>}
+      <div className="qc-card-brand">
+        {product.brand || product.category}
       </div>
 
       <h3 className="fk-product-title" onClick={() => onView(product)}>
         {product.title}
       </h3>
 
-      <div className="fk-rating-row" style={{ marginBottom: 6 }}>
-        <span className="fk-rating-pill">
-          {Number(product.rating || 4.4).toFixed(1)}
-          <Star size={10} fill="#fff" />
-        </span>
-        <span className="fk-review-count">
-          ({Number(product.reviews_count || 120).toLocaleString('en-IN')})
-        </span>
+      <div className="qc-card-meta-row">
+        {product.unit_label ? (
+          <span className="qc-unit-pill">{product.unit_label}</span>
+        ) : (
+          <span className="qc-unit-pill">{product.category}</span>
+        )}
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
+          <span className="fk-rating-pill">
+            {Number(product.rating || 4.4).toFixed(1)}
+            <Star size={10} fill="#fff" />
+          </span>
+          <span className="fk-review-count">
+            ({Number(product.reviews_count || 120).toLocaleString('en-IN')})
+          </span>
+        </div>
       </div>
 
       <div className="qc-card-footer">
         <div className="qc-card-prices">
-          <span className="fk-price-sale">{formatMoney(product.sale_price)}</span>
-          {product.has_offer ? (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
+          <div className="qc-card-price-main">
+            <span className="fk-price-sale">{formatMoney(product.sale_price)}</span>
+            {product.has_offer && (
               <span className="fk-price-mrp">{formatMoney(product.mrp)}</span>
-              <span className="fk-price-off">{product.discount_percent}% off</span>
-            </div>
+            )}
+          </div>
+          {product.has_offer ? (
+            <span className="fk-price-off">Save {product.discount_percent}%</span>
           ) : (
-            <span style={{ fontSize: '0.7rem', color: 'var(--fk-green)', fontWeight: 600 }}>
-              {outOfStock ? 'Out of stock' : 'In stock'}
+            <span style={{ fontSize: '0.72rem', color: outOfStock ? 'var(--deal)' : 'var(--fk-green)', fontWeight: 700 }}>
+              {outOfStock ? 'Out of stock' : 'Express Ready'}
             </span>
           )}
         </div>
@@ -83,7 +81,7 @@ export default function ProductCard({ product, cartQuantity = 0, onView, onAddTo
             >
               −
             </button>
-            <span>{cartQuantity}</span>
+            <span>{cartQuantity} in Cart</span>
             <button
               type="button"
               disabled={cartQuantity >= product.stock}
@@ -100,7 +98,14 @@ export default function ProductCard({ product, cartQuantity = 0, onView, onAddTo
             disabled={outOfStock}
             onClick={() => onAddToCart(product, 1)}
           >
-            {outOfStock ? 'OUT' : '+ ADD'}
+            {outOfStock ? (
+              'OUT OF STOCK'
+            ) : (
+              <>
+                <Plus size={14} strokeWidth={2.8} />
+                ADD
+              </>
+            )}
           </button>
         )}
       </div>

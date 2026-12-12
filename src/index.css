@@ -460,19 +460,19 @@ img {
 
 .fk-wishlist-btn {
   position: absolute;
-  top: 18px;
-  right: 18px;
-  width: 30px;
-  height: 30px;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  border: 1px solid rgba(15, 23, 42, 0.06);
-  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.95);
   color: #9ca3af;
   display: grid;
   place-items: center;
   cursor: pointer;
   z-index: 3;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
 .fk-wishlist-btn.liked {
@@ -1275,41 +1275,72 @@ img {
 .qc-unit-pill {
   background: #f1f5f9;
   color: #334155;
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   font-weight: 700;
-  padding: 2px 7px;
+  padding: 2px 8px;
   border-radius: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.qc-card-brand {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-subtle);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 3px;
+}
+
+.qc-card-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 8px;
+  min-height: 22px;
 }
 
 /* Flipkart Minutes Card Price + ADD Footer */
 .qc-card-footer {
   margin-top: auto;
   padding-top: 8px;
+  border-top: 1px solid #f1f4f9;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
   gap: 8px;
 }
 
 .qc-card-prices {
   display: flex;
   flex-direction: column;
+  gap: 2px;
   min-width: 0;
 }
 
+.qc-card-price-main {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 .qc-add-btn {
+  width: 100%;
+  height: 36px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  background: #fff;
+  gap: 5px;
+  background: #f2fbf6;
   color: #008c44;
   border: 1.5px solid #008c44;
-  border-radius: 8px;
-  padding: 6px 14px;
-  font-size: 0.78rem;
+  border-radius: 9px;
+  padding: 0 12px;
+  font-size: 0.8rem;
   font-weight: 800;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.03em;
   cursor: pointer;
   flex-shrink: 0;
   transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
@@ -1321,29 +1352,33 @@ img {
 }
 
 .qc-add-btn:disabled {
+  background: #f9fafb;
   border-color: #d1d5db;
   color: #9ca3af;
   cursor: not-allowed;
 }
 
 .qc-card-stepper {
-  display: inline-flex;
+  width: 100%;
+  height: 36px;
+  display: flex;
   align-items: center;
+  justify-content: space-between;
   background: #008c44;
   color: #fff;
-  border-radius: 8px;
+  border-radius: 9px;
   overflow: hidden;
   flex-shrink: 0;
   box-shadow: 0 2px 8px rgba(0, 140, 68, 0.25);
 }
 
 .qc-card-stepper button {
-  width: 28px;
-  height: 30px;
+  width: 38px;
+  height: 100%;
   border: none;
   background: transparent;
   color: #fff;
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-weight: 800;
   cursor: pointer;
   display: grid;
@@ -1356,9 +1391,9 @@ img {
 }
 
 .qc-card-stepper span {
-  min-width: 22px;
+  flex: 1;
   text-align: center;
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   font-weight: 800;
 }
 
@@ -1914,24 +1949,41 @@ img {
     margin-bottom: 8px;
   }
   .fk-wishlist-btn {
-    top: 14px;
-    right: 14px;
+    top: 6px;
+    right: 6px;
     width: 26px;
     height: 26px;
   }
+  .qc-card-eta {
+    top: 6px;
+    left: 6px;
+    font-size: 0.58rem;
+    padding: 2px 6px;
+  }
+  .fk-deal-tag {
+    bottom: 6px;
+    left: 6px;
+    font-size: 0.6rem;
+    padding: 2px 6px;
+  }
+  .fk-review-count {
+    display: none;
+  }
   .qc-add-btn {
-    padding: 5px 10px;
-    font-size: 0.72rem;
-    border-radius: 7px;
+    height: 33px;
+    font-size: 0.74rem;
+    border-radius: 8px;
+  }
+  .qc-card-stepper {
+    height: 33px;
   }
   .qc-card-stepper button {
-    width: 22px;
-    height: 26px;
-    font-size: 0.85rem;
+    width: 32px;
+    height: 100%;
+    font-size: 0.9rem;
   }
   .qc-card-stepper span {
-    min-width: 18px;
-    font-size: 0.74rem;
+    font-size: 0.76rem;
   }
   .qc-card-eta {
     font-size: 0.6rem;
