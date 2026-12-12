@@ -271,7 +271,7 @@ function seedInitialData(db, uploadsDir) {
       featured: 1,
     },
     {
-      seller_id: seller2.lastInsertRowid,
+      seller_id: seller1.lastInsertRowid,
       title: 'Timex Indiglo Chronograph Analog Watch',
       description: 'Precision analog chronograph movement with mineral crystal glass, brushed steel bezel, compass markings, and 100m water resistance.',
       category: 'Watches',
@@ -289,7 +289,7 @@ function seedInitialData(db, uploadsDir) {
       featured: 1,
     },
     {
-      seller_id: seller2.lastInsertRowid,
+      seller_id: seller1.lastInsertRowid,
       title: 'Nike Air Max 90 Running Sneakers (Blue & White)',
       description: 'Breathable mesh & leather upper with visible Max Air heel cushioning unit and waffle rubber outsole for crisp everyday street traction.',
       category: 'Footwear',
@@ -325,7 +325,7 @@ function seedInitialData(db, uploadsDir) {
       featured: 0,
     },
     {
-      seller_id: seller2.lastInsertRowid,
+      seller_id: seller1.lastInsertRowid,
       title: 'Ray-Ban Classic Aviator Polarized Sunglasses',
       description: 'Iconic metal aviator frame with polarized UV400 lenses blocking 100% UVA/UVB rays and anti-glare coating.',
       category: 'Fashion',
@@ -343,7 +343,7 @@ function seedInitialData(db, uploadsDir) {
       featured: 0,
     },
     {
-      seller_id: seller2.lastInsertRowid,
+      seller_id: seller1.lastInsertRowid,
       title: 'Cognac Full-Grain Leather Buckle Barrel Handbag',
       description: 'Handcrafted pebbled leather duffle handbag with dark contrast straps, brushed steel hardware, and spacious zipped interior.',
       category: 'Fashion',
@@ -361,7 +361,7 @@ function seedInitialData(db, uploadsDir) {
       featured: 0,
     },
     {
-      seller_id: seller2.lastInsertRowid,
+      seller_id: seller1.lastInsertRowid,
       title: 'Double-Wall Insulated Travel Coffee Tumbler (450 ml)',
       description: 'Vacuum-insulated travel tumbler with spill-resistant sip lid keeping beverages piping hot for 6 hours or chilled for 12 hours.',
       category: 'Home & Kitchen',
@@ -458,9 +458,17 @@ function seedInitialData(db, uploadsDir) {
 
 function seedQuickCommerceEssentials(db) {
   const seller =
+    db.prepare("SELECT id FROM users WHERE phone = '9999988888' AND role = 'seller'").get() ||
     db.prepare("SELECT id FROM users WHERE role = 'seller' ORDER BY id ASC LIMIT 1").get() ||
     db.prepare('SELECT id FROM users ORDER BY id ASC LIMIT 1').get();
   if (!seller) return;
+
+  // Unify seeded demo catalog under Demo Seller (SuperComNet) so all storefront demo orders appear in Seller Hub
+  const legacySeller = db.prepare("SELECT id FROM users WHERE phone = '9888877777' AND role = 'seller'").get();
+  if (legacySeller && legacySeller.id !== seller.id) {
+    db.prepare('UPDATE products SET seller_id = ? WHERE seller_id = ?').run(seller.id, legacySeller.id);
+    db.prepare('UPDATE order_items SET seller_id = ? WHERE seller_id = ?').run(seller.id, legacySeller.id);
+  }
 
   // Ensure existing seeded products have distinct realistic 10-20 min ETAs & unit labels
   const existingEtas = [
