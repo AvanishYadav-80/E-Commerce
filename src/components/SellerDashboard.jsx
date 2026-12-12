@@ -66,17 +66,8 @@ export default function SellerDashboard({ user, onCatalogChanged, onNotify }) {
   }
 
   return (
-    <section className="container" style={{ padding: '28px 20px 64px' }}>
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 12,
-          marginBottom: 22,
-        }}
-      >
+    <section className="container qc-page-section">
+      <div className="qc-page-header">
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Store size={22} color="var(--fk-blue)" />
@@ -226,7 +217,7 @@ export default function SellerDashboard({ user, onCatalogChanged, onNotify }) {
                       }}
                     />
 
-                    <div style={{ flex: 1, minWidth: 220 }}>
+                    <div className="qc-seller-row-info">
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                         <strong style={{ fontSize: '1rem' }}>{p.title}</strong>
                         {badge && (
@@ -257,7 +248,7 @@ export default function SellerDashboard({ user, onCatalogChanged, onNotify }) {
                       </div>
                     </div>
 
-                    <div style={{ textAlign: 'right', minWidth: 120 }}>
+                    <div className="qc-seller-row-price">
                       <div style={{ fontSize: '1.1rem', fontWeight: 800 }}>
                         {formatMoney(p.sale_price)}
                       </div>
@@ -339,7 +330,7 @@ export default function SellerDashboard({ user, onCatalogChanged, onNotify }) {
                       </div>
                     </div>
 
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <div className="qc-seller-order-actions">
                       <strong style={{ fontSize: '1.08rem' }}>{formatMoney(ord.seller_total)}</strong>
                       <select
                         className="select-control"
@@ -359,21 +350,14 @@ export default function SellerDashboard({ user, onCatalogChanged, onNotify }) {
                     {ord.items.map((item) => (
                       <div
                         key={item.id}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 12,
-                          background: 'var(--surface-muted)',
-                          padding: 10,
-                          borderRadius: 10,
-                        }}
+                        className="qc-order-item-row"
                       >
                         <img
                           src={item.product_image || '/uploads/seed/real/headphones.jpg'}
                           alt={item.product_title}
-                          style={{ width: 46, height: 46, borderRadius: 2, objectFit: 'contain', background: '#fff', padding: 2 }}
+                          style={{ width: 46, height: 46, borderRadius: 2, objectFit: 'contain', background: '#fff', padding: 2, flexShrink: 0 }}
                         />
-                        <div style={{ flex: 1 }}>
+                        <div style={{ flex: 1, minWidth: 150 }}>
                           <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>{item.product_title}</div>
                           <div style={{ fontSize: '0.78rem', color: 'var(--ink-subtle)' }}>
                             Qty {item.quantity} × {formatMoney(item.unit_sale_price)}

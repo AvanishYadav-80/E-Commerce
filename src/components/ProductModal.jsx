@@ -28,26 +28,9 @@ export default function ProductModal({ product, selectedHub, onClose, onAddToCar
           </button>
         </div>
 
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
-            gap: 24,
-          }}
-        >
+        <div className="qc-split-grid">
           <div>
-            <div
-              style={{
-                border: '1px solid #f0f0f0',
-                padding: 18,
-                background: '#fff',
-                height: 310,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                position: 'relative',
-              }}
-            >
+            <div className="qc-modal-img-box">
               <img
                 src={activeImg}
                 alt={product.title}
@@ -86,7 +69,7 @@ export default function ProductModal({ product, selectedHub, onClose, onAddToCar
             )}
 
             {!outOfStock && (
-              <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
+              <div className="qc-modal-cta-row">
                 <button
                   type="button"
                   className="btn btn-amber"

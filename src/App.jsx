@@ -326,7 +326,7 @@ export default function App() {
   );
 
   return (
-    <div>
+    <div className="qc-app-shell">
       <Navbar
         user={user}
         activeView={activeView}

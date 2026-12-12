@@ -44,8 +44,8 @@ export default function CustomerOrders({ onBrowseShop }) {
   }
 
   return (
-    <section className="container" style={{ padding: '28px 20px 60px' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
+    <section className="container qc-page-section">
+      <div className="qc-page-header">
         <div>
           <h1 style={{ margin: '0 0 4px', fontSize: '1.65rem' }}>Live Express Orders</h1>
           <p style={{ margin: 0, color: 'var(--ink-subtle)', fontSize: '0.9rem' }}>
@@ -166,29 +166,20 @@ export default function CustomerOrders({ onBrowseShop }) {
                 )}
 
                 {order.status !== 'cancelled' && (
-                  <div
-                    style={{
-                      display: 'grid',
-                      gridTemplateColumns: 'repeat(5, 1fr)',
-                      gap: 6,
-                      marginBottom: 16,
-                    }}
-                  >
+                  <div className="qc-order-steps">
                     {STEPS.map((st, idx) => {
                       const reached = stepIndex >= idx;
                       return (
-                        <div key={st} style={{ textAlign: 'center' }}>
+                        <div key={st} className="qc-order-step">
                           <div
+                            className="qc-order-step-bar"
                             style={{
-                              height: 5,
-                              borderRadius: 999,
                               background: reached ? 'var(--fk-green)' : 'var(--border)',
-                              marginBottom: 5,
                             }}
                           />
                           <span
+                            className="qc-order-step-label"
                             style={{
-                              fontSize: '0.72rem',
                               fontWeight: reached ? 700 : 500,
                               color: reached ? 'var(--ink)' : 'var(--ink-subtle)',
                             }}
@@ -205,14 +196,7 @@ export default function CustomerOrders({ onBrowseShop }) {
                   {order.items.map((item) => (
                     <div
                       key={item.id}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 12,
-                        padding: 10,
-                        borderRadius: 10,
-                        background: 'var(--surface-muted)',
-                      }}
+                      className="qc-order-item-row"
                     >
                       <img
                         src={item.product_image || '/uploads/seed/real/headphones.jpg'}
@@ -225,9 +209,10 @@ export default function CustomerOrders({ onBrowseShop }) {
                           background: '#fff',
                           border: '1px solid #eee',
                           padding: 2,
+                          flexShrink: 0,
                         }}
                       />
-                      <div style={{ flex: 1 }}>
+                      <div style={{ flex: 1, minWidth: 160 }}>
                         <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>{item.product_title}</div>
                         <div style={{ fontSize: '0.78rem', color: 'var(--ink-subtle)' }}>
                           Qty: {item.quantity} × {formatMoney(item.unit_sale_price)}
@@ -235,12 +220,14 @@ export default function CustomerOrders({ onBrowseShop }) {
                           {item.store_name || item.seller_name}
                         </div>
                       </div>
-                      <span className={`status-badge status-${item.item_status}`}>
-                        {getStatusLabel(item.item_status)}
-                      </span>
-                      <strong style={{ minWidth: 70, textAlign: 'right' }}>
-                        {formatMoney(item.line_total)}
-                      </strong>
+                      <div className="qc-order-item-meta">
+                        <span className={`status-badge status-${item.item_status}`}>
+                          {getStatusLabel(item.item_status)}
+                        </span>
+                        <strong style={{ minWidth: 64, textAlign: 'right' }}>
+                          {formatMoney(item.line_total)}
+                        </strong>
+                      </div>
                     </div>
                   ))}
                 </div>

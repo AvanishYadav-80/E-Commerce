@@ -216,7 +216,7 @@ export default function SellerProductForm({ editingProduct, onSaved, onCancel })
 
       {error && <div className="error-banner">{error}</div>}
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))', gap: 22 }}>
+      <div className="qc-split-grid qc-split-grid-form">
         <div>
           <div className="form-group">
             <label className="form-label">Product Title *</label>
@@ -274,7 +274,7 @@ export default function SellerProductForm({ editingProduct, onSaved, onCancel })
               <ImagePlus size={16} color="var(--fk-blue)" /> Product Images (Real-Time Picker / Upload / Camera)
             </div>
 
-            <div className="tab-bar" style={{ marginBottom: 10 }}>
+            <div className="tab-bar qc-tab-bar-scroll" style={{ marginBottom: 10 }}>
               <button
                 type="button"
                 className={`tab-btn ${imageSourceTab === 'live' ? 'active' : ''}`}

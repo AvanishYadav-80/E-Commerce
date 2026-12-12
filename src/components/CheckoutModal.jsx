@@ -127,11 +127,7 @@ export default function CheckoutModal({
         ) : (
           <form
             onSubmit={handleSubmit}
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
-              gap: 24,
-            }}
+            className="qc-split-grid"
           >
             <div>
               {error && <div className="error-banner">{error}</div>}
@@ -223,7 +219,7 @@ export default function CheckoutModal({
               </div>
 
               <h3 style={{ margin: '14px 0 10px', fontSize: '1rem' }}>Instant Payment</h3>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+              <div className="qc-payment-grid">
                 {[
                   { id: 'upi', label: 'UPI (Instant)', Icon: Smartphone },
                   { id: 'card', label: 'Credit / Debit Card', Icon: CreditCard },
