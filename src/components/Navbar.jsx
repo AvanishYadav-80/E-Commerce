@@ -43,7 +43,7 @@ export default function Navbar({
         >
           <span className="fk-brand-name">FastKart</span>
           <span className="fk-brand-plus">
-            <Zap size={11} color="#ffe500" fill="#ffe500" />
+            <Zap size={10} color="#0f172a" fill="#0f172a" />
             <strong>MINUTES</strong> • 10–20m
           </span>
         </button>

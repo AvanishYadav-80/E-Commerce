@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  ArrowRight,
   CheckCircle2,
   Clock,
   Coffee,
@@ -11,6 +12,7 @@ import {
   Milk,
   Shirt,
   ShoppingBag,
+  ShoppingCart,
   Smartphone,
   Sparkles,
   Store,
@@ -26,6 +28,7 @@ import ProductCard from './components/ProductCard.jsx';
 import ProductModal from './components/ProductModal.jsx';
 import SellerDashboard from './components/SellerDashboard.jsx';
 import { api } from './utils/api.js';
+import { formatMoney, roundMoney } from './utils/pricing.js';
 import { DARK_STORE_HUBS, FREE_DELIVERY_THRESHOLD } from './utils/quickCommerce.js';
 
 const GUEST_CART_KEY = 'fastkart_guest_cart_v1';
@@ -320,6 +323,20 @@ export default function App() {
     [cartItems]
   );
 
+  const cartSubtotal = useMemo(
+    () => roundMoney(cartItems.reduce((sum, item) => sum + item.product.sale_price * item.quantity, 0)),
+    [cartItems]
+  );
+
+  const cartMaxEta = useMemo(
+    () =>
+      cartItems.reduce(
+        (max, item) => Math.max(max, Math.min(20, Math.max(10, Number(item.product.delivery_mins) || 12))),
+        selectedHub?.etaMins || 12
+      ),
+    [cartItems, selectedHub]
+  );
+
   const activeOfferCount = useMemo(
     () => products.filter((p) => p.has_offer).length,
     [products]
@@ -416,7 +433,7 @@ export default function App() {
       )}
 
       {activeView === 'shop' && (
-        <main className="container" style={{ paddingBottom: 32 }}>
+        <main className="container" style={{ paddingBottom: cartCount > 0 ? 88 : 36 }}>
           <section className="fk-hero-banner">
             <div>
               <span className="fk-hero-tag">
@@ -623,6 +640,29 @@ export default function App() {
           <CheckCircle2 size={17} color="#ffe500" />
           <span>{toast}</span>
         </div>
+      )}
+
+      {activeView === 'shop' && cartCount > 0 && !cartOpen && !checkoutState && (
+        <button
+          type="button"
+          className="qc-floating-cart"
+          onClick={() => setCartOpen(true)}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <ShoppingCart size={18} />
+            <div style={{ textAlign: 'left' }}>
+              <div style={{ fontSize: '0.86rem', fontWeight: 800 }}>
+                {cartCount} item{cartCount === 1 ? '' : 's'} • {formatMoney(cartSubtotal)}
+              </div>
+              <div style={{ fontSize: '0.72rem', opacity: 0.92 }}>
+                ⚡ Arriving in {cartMaxEta} mins • {selectedHub.area}
+              </div>
+            </div>
+          </div>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontWeight: 800, fontSize: '0.86rem' }}>
+            View Cart <ArrowRight size={16} />
+          </span>
+        </button>
       )}
     </div>
   );

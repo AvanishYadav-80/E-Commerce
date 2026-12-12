@@ -1,23 +1,23 @@
 :root {
   --fk-blue: #2874f0;
-  --fk-blue-dark: #1c5ed6;
+  --fk-blue-dark: #1a5cd1;
   --fk-yellow: #ffe500;
   --fk-amber: #ff9f00;
   --fk-orange: #fb641b;
-  --fk-green: #388e3c;
-  --fk-green-soft: #e8f5e9;
-  --bg: #f1f3f6;
+  --fk-green: #008c44;
+  --fk-green-soft: #e6f6ee;
+  --bg: #f3f6fb;
   --surface: #ffffff;
-  --surface-muted: #f5f7fa;
-  --ink: #212121;
-  --ink-muted: #565959;
-  --ink-subtle: #878787;
-  --border: #e0e0e0;
-  --deal: #d32f2f;
-  --deal-soft: #ffebee;
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.1);
-  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.12);
-  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.22);
+  --surface-muted: #f6f8fc;
+  --ink: #111827;
+  --ink-muted: #4b5563;
+  --ink-subtle: #6b7280;
+  --border: #e5e9f2;
+  --deal: #d92d20;
+  --deal-soft: #fef2f2;
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.1);
+  --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.22);
 }
 
 *,
@@ -37,7 +37,7 @@ body,
 
 body {
   margin: 0;
-  font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+  font-family: 'Plus Jakarta Sans', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
   background-color: var(--bg);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
@@ -63,23 +63,23 @@ img {
   padding: 0 16px;
 }
 
-/* Flipkart Top Header */
+/* Flipkart Minutes Top Header */
 .fk-navbar {
   position: sticky;
   top: 0;
   z-index: 45;
   width: 100%;
   max-width: 100%;
-  background: var(--fk-blue);
+  background: linear-gradient(95deg, #1b5ee0 0%, #2874f0 55%, #1d64e2 100%);
   color: #fff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 4px 16px rgba(27, 94, 224, 0.22);
 }
 
 .fk-navbar-inner {
   display: flex;
   align-items: center;
-  gap: 18px;
-  height: 60px;
+  gap: 16px;
+  height: 66px;
   width: 100%;
   min-width: 0;
 }
@@ -97,25 +97,29 @@ img {
 }
 
 .fk-brand-name {
-  font-size: 1.32rem;
-  font-weight: 700;
+  font-size: 1.38rem;
+  font-weight: 800;
   font-style: italic;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   line-height: 1.05;
 }
 
 .fk-brand-plus {
-  font-size: 0.7rem;
-  font-style: italic;
-  font-weight: 500;
-  color: #f0f0f0;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #0f172a;
+  background: var(--fk-yellow);
+  padding: 1px 7px;
+  border-radius: 999px;
+  margin-top: 2px;
   display: inline-flex;
   align-items: center;
   gap: 3px;
+  letter-spacing: 0.02em;
 }
 
 .fk-brand-plus strong {
-  color: var(--fk-yellow);
+  color: #0f172a;
 }
 
 .fk-search {
@@ -125,10 +129,10 @@ img {
   display: flex;
   align-items: center;
   background: #fff;
-  border-radius: 2px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.14);
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
   overflow: hidden;
-  height: 38px;
+  height: 40px;
 }
 
 .fk-search input {
@@ -279,22 +283,23 @@ img {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
-  min-width: 90px;
-  padding: 6px 10px;
+  gap: 6px;
+  min-width: 92px;
+  padding: 8px 10px;
   border: none;
-  border-bottom: 2px solid transparent;
+  border-bottom: 2.5px solid transparent;
   background: transparent;
   color: var(--ink);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  transition: color 0.15s ease;
+  transition: color 0.15s ease, transform 0.15s ease;
 }
 
 .fk-cat-item:hover {
   color: var(--fk-blue);
+  transform: translateY(-2px);
 }
 
 .fk-cat-item.active {
@@ -303,32 +308,34 @@ img {
 }
 
 .fk-cat-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: #f0f5ff;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: #eef4ff;
   color: var(--fk-blue);
   display: grid;
   place-items: center;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .fk-cat-item.active .fk-cat-icon {
   background: var(--fk-blue);
   color: #fff;
+  box-shadow: 0 4px 12px rgba(40, 116, 240, 0.28);
 }
 
-/* Promo Banner - Quick Commerce Express */
+/* Promo Banner - Flipkart Minutes Spotlight */
 .fk-hero-banner {
-  margin: 14px 0;
-  background: linear-gradient(100deg, #0b192c 0%, #163a70 48%, #047857 100%);
+  margin: 16px 0;
+  background: linear-gradient(115deg, #103582 0%, #2874f0 54%, #0f9d68 100%);
   color: #fff;
-  border-radius: 6px;
-  padding: 24px 30px;
+  border-radius: 16px;
+  padding: 26px 30px;
   display: grid;
-  grid-template-columns: 1.5fr 1fr;
-  gap: 20px;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 22px;
   align-items: center;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 10px 28px rgba(28, 94, 214, 0.2);
   position: relative;
   overflow: hidden;
 }
@@ -338,25 +345,27 @@ img {
   align-items: center;
   gap: 6px;
   background: var(--fk-yellow);
-  color: #111;
-  font-weight: 700;
-  font-size: 0.74rem;
-  padding: 3px 10px;
-  border-radius: 2px;
+  color: #0f172a;
+  font-weight: 800;
+  font-size: 0.72rem;
+  padding: 4px 11px;
+  border-radius: 999px;
   text-transform: uppercase;
+  letter-spacing: 0.03em;
   margin-bottom: 10px;
 }
 
 .fk-hero-banner h1 {
   margin: 0 0 8px;
   font-size: clamp(1.45rem, 2.5vw, 2.05rem);
-  font-weight: 700;
-  line-height: 1.2;
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 
 .fk-hero-banner p {
   margin: 0 0 16px;
-  color: #e3ecff;
+  color: #e8f1ff;
   font-size: 0.94rem;
 }
 
@@ -367,29 +376,33 @@ img {
 }
 
 .fk-perk-box {
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 12px;
   padding: 12px 14px;
 }
 
 .fk-perk-box strong {
   display: block;
-  font-size: 1.15rem;
+  font-size: 1.12rem;
+  font-weight: 800;
   color: var(--fk-yellow);
 }
 
 .fk-perk-box span {
-  font-size: 0.78rem;
-  color: #eef4ff;
+  font-size: 0.76rem;
+  color: #f0f6ff;
 }
 
 /* Section Shelf */
 .fk-section-card {
   background: #fff;
-  border-radius: 2px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
   box-shadow: var(--shadow-sm);
-  margin-bottom: 16px;
+  margin-bottom: 24px;
+  overflow: hidden;
 }
 
 .fk-section-head {
@@ -398,78 +411,86 @@ img {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 14px 20px;
-  border-bottom: 1px solid #f0f0f0;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  background: #fff;
 }
 
 .fk-section-head h2 {
   margin: 0;
-  font-size: 1.22rem;
-  font-weight: 700;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
 
 .fk-sort-bar {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
-/* Product Grid */
+/* Product Grid - Flipkart Minutes Cards */
 .fk-product-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(238px, 1fr));
-  gap: 0;
+  grid-template-columns: repeat(auto-fill, minmax(226px, 1fr));
+  gap: 14px;
+  padding: 16px;
+  background: #fafbfd;
 }
 
 .fk-product-card {
   background: #fff;
-  border-right: 1px solid #f0f0f0;
-  border-bottom: 1px solid #f0f0f0;
-  padding: 16px;
+  border: 1px solid #e9edf5;
+  border-radius: 14px;
+  padding: 12px;
   display: flex;
   flex-direction: column;
   position: relative;
-  transition: box-shadow 0.18s ease, transform 0.18s ease;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+  transition: box-shadow 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
 }
 
 .fk-product-card:hover {
-  box-shadow: 0 3px 16px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.09);
+  border-color: #cbd8f5;
+  transform: translateY(-2px);
   z-index: 2;
 }
 
 .fk-wishlist-btn {
   position: absolute;
-  top: 12px;
-  right: 12px;
+  top: 18px;
+  right: 18px;
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  border: none;
-  background: rgba(255, 255, 255, 0.9);
-  color: #c2c2c2;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  background: rgba(255, 255, 255, 0.94);
+  color: #9ca3af;
   display: grid;
   place-items: center;
   cursor: pointer;
-  z-index: 2;
+  z-index: 3;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
 }
 
 .fk-wishlist-btn.liked {
-  color: #ff4343;
+  color: #ef4444;
 }
 
 .fk-product-img-wrap {
-  height: 205px;
+  height: 182px;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   cursor: pointer;
   position: relative;
-  background: #f8f9fa;
+  background: #f5f7fb;
   overflow: hidden;
-  border-radius: 3px;
+  border-radius: 10px;
 }
 
 .fk-product-img-wrap img {
@@ -485,20 +506,21 @@ img {
 
 .fk-deal-tag {
   position: absolute;
-  bottom: 4px;
-  left: 4px;
-  background: var(--fk-green);
+  bottom: 8px;
+  left: 8px;
+  background: #008c44;
   color: #fff;
-  font-size: 0.68rem;
-  font-weight: 700;
-  padding: 2px 7px;
-  border-radius: 2px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 6px;
   text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 
 .fk-product-title {
-  font-size: 0.9rem;
-  font-weight: 500;
+  font-size: 0.88rem;
+  font-weight: 600;
   color: var(--ink);
   margin: 0 0 6px;
   cursor: pointer;
@@ -507,6 +529,7 @@ img {
   -webkit-box-orient: vertical;
   overflow: hidden;
   min-height: 2.55em;
+  line-height: 1.3;
 }
 
 .fk-product-title:hover {
@@ -597,13 +620,17 @@ img {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  padding: 9px 16px;
-  border-radius: 2px;
+  padding: 10px 16px;
+  border-radius: 10px;
   border: 1px solid transparent;
-  font-weight: 600;
+  font-weight: 700;
   font-size: 0.88rem;
   cursor: pointer;
-  transition: filter 0.15s ease, background 0.15s ease;
+  transition: filter 0.15s ease, background 0.15s ease, transform 0.1s ease;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .btn:disabled {
@@ -678,14 +705,15 @@ img {
 
 /* Chips & Controls */
 .chip {
-  padding: 6px 12px;
-  border-radius: 2px;
+  padding: 7px 14px;
+  border-radius: 999px;
   border: 1px solid var(--border);
   background: #fff;
   color: var(--ink);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
+  transition: all 0.15s ease;
 }
 
 .chip.active,
@@ -697,13 +725,13 @@ img {
 
 .select-control {
   height: 36px;
-  padding: 0 10px;
-  border-radius: 2px;
+  padding: 0 12px;
+  border-radius: 10px;
   border: 1px solid var(--border);
   background: #fff;
   color: var(--ink);
-  font-size: 0.85rem;
-  font-weight: 500;
+  font-size: 0.84rem;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -711,7 +739,8 @@ img {
 .backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.58);
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(3px);
   z-index: 60;
   display: flex;
   align-items: center;
@@ -721,7 +750,7 @@ img {
 
 .modal {
   background: #fff;
-  border-radius: 4px;
+  border-radius: 16px;
   width: 100%;
   max-width: 520px;
   max-height: 92vh;
@@ -818,19 +847,21 @@ img {
 .form-select,
 .form-textarea {
   width: 100%;
-  padding: 9px 11px;
-  border-radius: 2px;
-  border: 1px solid #d4d4d4;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #d7dce5;
   background: #fff;
   color: var(--ink);
   font-size: 0.9rem;
   outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .form-input:focus,
 .form-select:focus,
 .form-textarea:focus {
   border-color: var(--fk-blue);
+  box-shadow: 0 0 0 3px rgba(40, 116, 240, 0.12);
 }
 
 .form-row {
@@ -842,8 +873,8 @@ img {
 .error-banner {
   background: var(--deal-soft);
   color: var(--deal);
-  border: 1px solid #ffcdd2;
-  border-radius: 2px;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
   padding: 10px 12px;
   font-size: 0.86rem;
   font-weight: 500;
@@ -853,35 +884,36 @@ img {
 /* Panels & Tabs */
 .panel {
   background: #fff;
-  border: 1px solid #eaeaea;
-  border-radius: 2px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
   padding: 18px;
   box-shadow: var(--shadow-sm);
 }
 
 .tab-bar {
   display: inline-flex;
-  background: #f0f2f5;
+  background: #eaeff7;
   padding: 4px;
-  border-radius: 3px;
+  border-radius: 10px;
   gap: 4px;
   margin-bottom: 16px;
 }
 
 .tab-btn {
   padding: 8px 14px;
-  border-radius: 2px;
+  border-radius: 8px;
   border: none;
   background: transparent;
   color: var(--ink-muted);
-  font-weight: 600;
-  font-size: 0.85rem;
+  font-weight: 700;
+  font-size: 0.84rem;
   cursor: pointer;
 }
 
 .tab-btn.active {
   background: var(--fk-blue);
   color: #fff;
+  box-shadow: 0 2px 6px rgba(40, 116, 240, 0.25);
 }
 
 .role-selector {
@@ -893,7 +925,7 @@ img {
 
 .role-card {
   border: 2px solid var(--border);
-  border-radius: 3px;
+  border-radius: 12px;
   padding: 11px;
   text-align: left;
   background: #fff;
@@ -902,7 +934,7 @@ img {
 
 .role-card.selected {
   border-color: var(--fk-blue);
-  background: #f0f6ff;
+  background: #eff5ff;
 }
 
 .role-card strong {
@@ -924,9 +956,9 @@ img {
 
 .kpi-card {
   background: #fff;
-  border: 1px solid #eaeaea;
+  border: 1px solid var(--border);
   border-top: 3px solid var(--fk-blue);
-  border-radius: 2px;
+  border-radius: 14px;
   padding: 16px;
   box-shadow: var(--shadow-sm);
 }
@@ -1057,8 +1089,8 @@ img {
   display: inline-flex;
   align-items: center;
   padding: 3px 9px;
-  border-radius: 2px;
-  font-size: 0.74rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
   font-weight: 700;
   text-transform: capitalize;
 }
@@ -1092,7 +1124,7 @@ img {
 
 .toast {
   position: fixed;
-  bottom: 20px;
+  bottom: 80px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 80;
@@ -1119,9 +1151,9 @@ img {
   flex-direction: column;
   align-items: flex-start;
   background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 4px;
-  padding: 4px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 10px;
+  padding: 5px 11px;
   color: #fff;
   cursor: pointer;
   text-align: left;
@@ -1168,7 +1200,7 @@ img {
   max-width: 90vw;
   background: #fff;
   color: var(--ink);
-  border-radius: 6px;
+  border-radius: 14px;
   border: 1px solid var(--border);
   box-shadow: var(--shadow-lg);
   z-index: 50;
@@ -1223,28 +1255,136 @@ img {
 
 .qc-card-eta {
   position: absolute;
-  top: 6px;
-  left: 6px;
+  top: 8px;
+  left: 8px;
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  background: rgba(15, 23, 42, 0.86);
-  color: #ffe500;
-  font-size: 0.66rem;
+  background: rgba(255, 255, 255, 0.96);
+  color: #047857;
+  border: 1px solid #a7f3d0;
+  font-size: 0.65rem;
   font-weight: 800;
   letter-spacing: 0.02em;
   padding: 3px 7px;
-  border-radius: 3px;
+  border-radius: 6px;
   z-index: 2;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
 .qc-unit-pill {
   background: #f1f5f9;
   color: #334155;
   font-size: 0.68rem;
-  font-weight: 600;
-  padding: 1px 6px;
-  border-radius: 2px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+/* Flipkart Minutes Card Price + ADD Footer */
+.qc-card-footer {
+  margin-top: auto;
+  padding-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.qc-card-prices {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.qc-add-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: #fff;
+  color: #008c44;
+  border: 1.5px solid #008c44;
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+.qc-add-btn:hover:not(:disabled) {
+  background: #008c44;
+  color: #fff;
+}
+
+.qc-add-btn:disabled {
+  border-color: #d1d5db;
+  color: #9ca3af;
+  cursor: not-allowed;
+}
+
+.qc-card-stepper {
+  display: inline-flex;
+  align-items: center;
+  background: #008c44;
+  color: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 140, 68, 0.25);
+}
+
+.qc-card-stepper button {
+  width: 28px;
+  height: 30px;
+  border: none;
+  background: transparent;
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.qc-card-stepper button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.qc-card-stepper span {
+  min-width: 22px;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+/* Floating Bottom Cart Pill */
+.qc-floating-cart {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 44;
+  width: min(520px, calc(100vw - 24px));
+  background: linear-gradient(90deg, #007a3d 0%, #008c44 100%);
+  color: #fff;
+  border: none;
+  border-radius: 14px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 10px 28px rgba(0, 140, 68, 0.35);
+  cursor: pointer;
+}
+
+.qc-floating-cart:hover {
+  filter: brightness(1.04);
 }
 
 .qc-eta-chip {
@@ -1599,6 +1739,8 @@ img {
   }
   .fk-product-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 12px;
   }
   .qc-modal-img-box {
     height: 240px;
@@ -1759,12 +1901,37 @@ img {
     min-width: 150px;
     font-size: 0.8rem;
   }
-  .fk-product-card {
+  .fk-product-grid {
+    gap: 8px;
     padding: 10px;
   }
+  .fk-product-card {
+    padding: 9px;
+    border-radius: 12px;
+  }
   .fk-product-img-wrap {
-    height: 142px;
+    height: 132px;
     margin-bottom: 8px;
+  }
+  .fk-wishlist-btn {
+    top: 14px;
+    right: 14px;
+    width: 26px;
+    height: 26px;
+  }
+  .qc-add-btn {
+    padding: 5px 10px;
+    font-size: 0.72rem;
+    border-radius: 7px;
+  }
+  .qc-card-stepper button {
+    width: 22px;
+    height: 26px;
+    font-size: 0.85rem;
+  }
+  .qc-card-stepper span {
+    min-width: 18px;
+    font-size: 0.74rem;
   }
   .qc-card-eta {
     font-size: 0.6rem;
@@ -1875,7 +2042,7 @@ img {
     width: max-content;
     font-size: 0.82rem;
     padding: 9px 14px;
-    bottom: 14px;
+    bottom: 76px;
   }
 }
 
